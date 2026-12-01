@@ -36,7 +36,6 @@ describe("UpdatesSettingsPanel check now", () => {
       error: null,
       lastCheckedAt: null,
       dismissedVersion: "0.3.10",
-      customEndpoint: null,
     });
     invokeMock.mockReset();
     invokeMock.mockImplementation(async (cmd: string) => {
@@ -50,7 +49,7 @@ describe("UpdatesSettingsPanel check now", () => {
     render(<UpdatesSettingsPanel />);
     fireEvent.click(screen.getByTitle("Look for a newer version of Maestro right now."));
     await waitFor(() => expect(useUpdateStore.getState().status).toBe("available"));
-    expect(invokeMock).toHaveBeenCalledWith("check_for_updates", { customEndpoint: null });
+    expect(invokeMock).toHaveBeenCalledWith("check_for_updates");
     expect(useUpdateStore.getState().dismissedVersion).toBeNull();
   });
 
@@ -64,10 +63,13 @@ describe("UpdatesSettingsPanel check now", () => {
     expect(useUpdateStore.getState().autoInstallOnLaunch).toBe(false);
   });
 
-  it("shows no maestro terminal command section and no install button", async () => {
+  it("shows no maestro terminal command, Advanced or custom endpoint section", async () => {
     render(<UpdatesSettingsPanel />);
     expect(await screen.findByText("v0.3.9")).toBeTruthy();
     expect(screen.queryByText("CLI Command")).toBeNull();
     expect(screen.queryByRole("button", { name: /Install 'maestro' command/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Advanced/ })).toBeNull();
+    expect(screen.queryByText("Custom endpoint")).toBeNull();
+    expect(screen.queryByPlaceholderText("https://...")).toBeNull();
   });
 });
