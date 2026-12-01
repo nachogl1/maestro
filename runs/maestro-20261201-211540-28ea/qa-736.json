@@ -1,0 +1,32 @@
+{
+  "run_id": "maestro-20261201-211540-28ea",
+  "issue": 736,
+  "title": "Settings changelog: show the 5 newest changes and leave out Maintenance: lines",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 738,
+  "merged_at": "2026-12-01T21:33:38Z",
+  "merge_commit": "b27fa0aba13c056392a10928a1d67f308d247b5a",
+  "seam": "src/lib/changelog.ts and src/components/settings/ChangelogPanel.tsx",
+  "story": "Settings → Changelog used to list every change ever made, more than 200 lines. It now shows only the 5 newest changes, still under their dates, and a Show older button brings back the rest. Lines marked Maintenance: (upkeep work users do not see) are left out.",
+  "checks": [
+    {
+      "key": "settings/changelog-default-five",
+      "criterion": "The panel shows the 5 newest changes under their day headings, newest first",
+      "steps": "Start Maestro fresh. Open Settings. Click Changelog.",
+      "expected": "Exactly 5 lines, newest day first, with a Show older button under them."
+    },
+    {
+      "key": "settings/changelog-show-older",
+      "criterion": "Show older reveals every visible line",
+      "steps": "Start Maestro fresh. Open Settings. Click Changelog. Click Show older.",
+      "expected": "Every day and line, the oldest days included; the button is gone."
+    },
+    {
+      "key": "settings/changelog-maintenance-hidden",
+      "criterion": "A line starting with Maintenance: never appears",
+      "steps": "On a build whose docs/changelog folder holds a line starting with Maintenance:, open Settings, click Changelog, click Show older.",
+      "expected": "That line is nowhere in the list."
+    }
+  ],
+  "no_qa_reason": null
+}

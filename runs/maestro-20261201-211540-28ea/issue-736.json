@@ -1,0 +1,38 @@
+{
+  "run_id": "maestro-20261201-211540-28ea",
+  "issue": 736,
+  "title": "Settings changelog: show the 5 newest changes and leave out Maintenance: lines",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-01T21:15:40Z",
+  "finished_at": "2026-12-01T21:33:38Z",
+  "outcome": "merged",
+  "pr": 738,
+  "summary": "Settings → Changelog now shows only the 5 newest changes with a Show older button, and leaves out lines that start with Maintenance:; the project rules tell agents when to use that marker.",
+  "agents": [
+    {
+      "name": "dev-736",
+      "model": "opus",
+      "tokens_total": 115153,
+      "tokens_source": "tool"
+    },
+    {
+      "name": "review-736-r1",
+      "model": "opus",
+      "tokens_total": 102822,
+      "tokens_source": "tool"
+    }
+  ],
+  "phases": {
+    "qa_seconds": 0,
+    "dev_seconds": 748,
+    "review_seconds": 159,
+    "ci_seconds": 110
+  },
+  "rounds": {
+    "review": 1,
+    "ci": 1
+  },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}
