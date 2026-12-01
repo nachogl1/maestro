@@ -46,7 +46,6 @@ describe("useUpdateStore", () => {
       autoCheckEnabled: true,
       checkIntervalMinutes: 60,
       dismissedVersion: null,
-      customEndpoint: null,
       autoInstallOnLaunch: null,
       status: "idle",
       updateInfo: null,
@@ -61,7 +60,7 @@ describe("useUpdateStore", () => {
       mockInvoke.mockResolvedValue(INFO);
       await useUpdateStore.getState().checkForUpdates();
       const s = useUpdateStore.getState();
-      expect(mockInvoke).toHaveBeenCalledWith("check_for_updates", { customEndpoint: null });
+      expect(mockInvoke).toHaveBeenCalledWith("check_for_updates");
       expect(s.status).toBe("available");
       expect(s.updateInfo).toEqual(INFO);
       expect(s.lastCheckedAt).not.toBeNull();
@@ -71,20 +70,6 @@ describe("useUpdateStore", () => {
       mockInvoke.mockResolvedValue({ ...INFO, available: false });
       await useUpdateStore.getState().checkForUpdates();
       expect(useUpdateStore.getState().status).toBe("idle");
-    });
-
-    it("passes the custom endpoint, mapping empty string to null", async () => {
-      mockInvoke.mockResolvedValue(INFO);
-      useUpdateStore.getState().setCustomEndpoint("https://example.test/latest.json");
-      await useUpdateStore.getState().checkForUpdates();
-      expect(mockInvoke).toHaveBeenLastCalledWith("check_for_updates", {
-        customEndpoint: "https://example.test/latest.json",
-      });
-
-      useUpdateStore.setState({ status: "idle" });
-      useUpdateStore.getState().setCustomEndpoint("");
-      await useUpdateStore.getState().checkForUpdates();
-      expect(mockInvoke).toHaveBeenLastCalledWith("check_for_updates", { customEndpoint: null });
     });
 
     it("records the error on a failed manual check", async () => {
@@ -129,9 +114,7 @@ describe("useUpdateStore", () => {
       useUpdateStore.setState({ status: "available", updateInfo: INFO });
       await useUpdateStore.getState().downloadAndInstall();
       const s = useUpdateStore.getState();
-      expect(mockInvoke).toHaveBeenCalledWith("download_and_install_update", {
-        customEndpoint: null,
-      });
+      expect(mockInvoke).toHaveBeenCalledWith("download_and_install_update");
       expect(s.status).toBe("downloading");
       expect(s.downloadProgress).toBe(0);
     });
@@ -206,15 +189,13 @@ describe("useUpdateStore", () => {
       expect(useUpdateStore.getState().dismissedVersion).toBeNull();
     });
 
-    it("setters update auto-check, interval and endpoint", () => {
+    it("setters update auto-check and interval", () => {
       const s = useUpdateStore.getState();
       s.setAutoCheckEnabled(false);
       s.setCheckInterval(15);
-      s.setCustomEndpoint("https://example.test");
       const next = useUpdateStore.getState();
       expect(next.autoCheckEnabled).toBe(false);
       expect(next.checkIntervalMinutes).toBe(15);
-      expect(next.customEndpoint).toBe("https://example.test");
     });
   });
 
