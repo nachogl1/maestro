@@ -195,3 +195,6 @@ folder at build time, grouped by day and newest first, so that file is the only 
 - Write the line for a user: one short plain sentence saying what they can now see or do, with no
   implementation detail — that belongs in the PR.
 - A pull request with no user-visible change (refactor, tests, CI) still gets its line, kept to a few words.
+- Start that line with `Maintenance:` when the pull request changes nothing a user sees: tool and rules updates
+  (orion updates included), planning documents, design mock-ups, tests, CI, repository housekeeping. Settings →
+  Changelog leaves such lines out; it shows the 5 newest other lines, with "Show older" for the rest.
