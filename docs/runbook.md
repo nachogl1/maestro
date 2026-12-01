@@ -328,6 +328,11 @@ ran. A kept worktree is yours to look at and remove by hand.
 - Settings → Updates no longer offers the `maestro` terminal command: the "CLI Command" box and its install button
   are gone on every platform. A copy already installed on a Mac stays in place and still opens a folder in Maestro.
 
+## Settings → Updates: no custom update address
+
+- Settings → Updates no longer has an **Advanced** section with a "Custom endpoint" box. Maestro always updates from
+  its built-in address (the fork's GitHub Releases); an address saved there before is ignored.
+
 ## Files panel: the focused terminal's folder
 
 The **Files** icon (second in the strip, after History) opens a panel showing the folder the focused terminal works

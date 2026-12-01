@@ -42,7 +42,6 @@ type UpdateSettings = {
   autoCheckEnabled: boolean;
   checkIntervalMinutes: number;
   dismissedVersion: string | null;
-  customEndpoint: string | null;
   /** Install an update found when Maestro opens: true = yes, false = no, null = not asked yet. */
   autoInstallOnLaunch: boolean | null;
 };
@@ -72,7 +71,6 @@ type UpdateActions = {
   dismissUpdate: () => void;
   setAutoCheckEnabled: (enabled: boolean) => void;
   setCheckInterval: (minutes: number) => void;
-  setCustomEndpoint: (url: string | null) => void;
   setAutoInstallOnLaunch: (enabled: boolean) => void;
   initListeners: () => Promise<UnlistenFn>;
 };
@@ -120,7 +118,6 @@ export const useUpdateStore = create<UpdateState & UpdateActions>()(
       autoCheckEnabled: true,
       checkIntervalMinutes: 60,
       dismissedVersion: null,
-      customEndpoint: null,
       autoInstallOnLaunch: null,
 
       // Transient state
@@ -131,14 +128,12 @@ export const useUpdateStore = create<UpdateState & UpdateActions>()(
       lastCheckedAt: null,
 
       checkForUpdates: async ({ manual = false } = {}) => {
-        const { status, customEndpoint } = get();
+        const { status } = get();
         if (status === "checking" || status === "downloading" || status === "installing") return;
 
         set({ status: "checking", error: null, ...(manual ? { dismissedVersion: null } : {}) });
         try {
-          const info = await invoke<UpdateInfo>("check_for_updates", {
-            customEndpoint: customEndpoint || null,
-          });
+          const info = await invoke<UpdateInfo>("check_for_updates");
           set({
             status: info.available ? "available" : "idle",
             updateInfo: info,
@@ -168,15 +163,13 @@ export const useUpdateStore = create<UpdateState & UpdateActions>()(
       },
 
       downloadAndInstall: async () => {
-        const { status, customEndpoint } = get();
+        const { status } = get();
         if (status !== "available") return;
 
         downloadBytesReceived = 0;
         set({ status: "downloading", downloadProgress: 0, error: null });
         try {
-          await invoke("download_and_install_update", {
-            customEndpoint: customEndpoint || null,
-          });
+          await invoke("download_and_install_update");
           // The Rust side emits events tracked by initListeners
         } catch (err) {
           set({
@@ -197,7 +190,6 @@ export const useUpdateStore = create<UpdateState & UpdateActions>()(
 
       setAutoCheckEnabled: (enabled) => set({ autoCheckEnabled: enabled }),
       setCheckInterval: (minutes) => set({ checkIntervalMinutes: minutes }),
-      setCustomEndpoint: (url) => set({ customEndpoint: url }),
       setAutoInstallOnLaunch: (enabled) => set({ autoInstallOnLaunch: enabled }),
 
       initListeners: async () => {
@@ -230,7 +222,6 @@ export const useUpdateStore = create<UpdateState & UpdateActions>()(
         autoCheckEnabled: state.autoCheckEnabled,
         checkIntervalMinutes: state.checkIntervalMinutes,
         dismissedVersion: state.dismissedVersion,
-        customEndpoint: state.customEndpoint,
         autoInstallOnLaunch: state.autoInstallOnLaunch,
       }),
       version: 1,

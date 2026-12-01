@@ -45,7 +45,6 @@ describe("settings panel tooltips", () => {
 
     expect(hoverText(screen.getByText("Auto-check"))).toMatch(/newer versions/);
     expect(hoverText(screen.getByText("Interval"))).toMatch(/How often/);
-    expect(hoverText(screen.getByRole("button", { name: /Advanced/ }))).toMatch(/most people/);
   });
 
   it("explains the Work Journal settings in hover tooltips", async () => {

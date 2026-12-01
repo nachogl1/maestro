@@ -3,7 +3,6 @@ use std::time::Duration;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_updater::UpdaterExt;
-use url::Url;
 
 use crate::core::ProcessManager;
 
@@ -91,22 +90,11 @@ fn describe_check_error(error: &tauri_plugin_updater::Error) -> String {
 }
 
 #[tauri::command]
-pub async fn check_for_updates(
-    app: AppHandle,
-    custom_endpoint: Option<String>,
-) -> Result<UpdateInfo, String> {
+pub async fn check_for_updates(app: AppHandle) -> Result<UpdateInfo, String> {
     let current_version = app.package_info().version.to_string();
 
-    let mut builder = app.updater_builder();
-    if let Some(endpoint) = custom_endpoint {
-        let url: Url = endpoint
-            .parse()
-            .map_err(|e| format!("Invalid endpoint URL: {e}"))?;
-        builder = builder
-            .endpoints(vec![url])
-            .map_err(|e| format!("Failed to configure updater: {e}"))?;
-    }
-    let updater = builder
+    let updater = app
+        .updater_builder()
         .build()
         .map_err(|e| format!("Failed to build updater: {e}"))?;
     let update = retry_transient(CHECK_ATTEMPTS, CHECK_RETRY_DELAY, is_network_error, || {
@@ -140,27 +128,18 @@ pub async fn check_for_updates(
 pub async fn download_and_install_update(
     app: AppHandle,
     process_manager: tauri::State<'_, ProcessManager>,
-    custom_endpoint: Option<String>,
 ) -> Result<(), String> {
-    // Always go through the builder so the before-exit hook below covers the
-    // default and the custom-endpoint path alike. On Windows the plugin starts
+    // Build the updater here rather than use `app.updater()` so the before-exit
+    // hook below is attached. On Windows the plugin starts
     // msiexec and then calls `std::process::exit(0)` from inside
     // `download_and_install`, so nothing after that `.await` runs there: the
     // hook is the only place the terminals can be shut down first. Otherwise
     // the Claude CLIs (and the bundled MCP server they spawn from the install
     // dir) keep files open and msiexec asks for a reboot (#324).
-    let mut builder = app.updater_builder();
-    if let Some(endpoint) = custom_endpoint {
-        let url: Url = endpoint
-            .parse()
-            .map_err(|e| format!("Invalid endpoint URL: {e}"))?;
-        builder = builder
-            .endpoints(vec![url])
-            .map_err(|e| format!("Failed to configure updater: {e}"))?;
-    }
     let hook_app = app.clone();
     let hook_manager = process_manager.inner().clone();
-    let update = builder
+    let update = app
+        .updater_builder()
         .on_before_exit(move || {
             log::info!("Update ready to install. Shutting down terminals first...");
             // The next start brings the open terminals back unasked (#609).
