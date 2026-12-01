@@ -23,6 +23,18 @@ describe("buildChangelog", () => {
     });
     expect(entries).toEqual([{ date: "2026-10-22", items: ["A line."] }]);
   });
+
+  it("leaves out lines starting with Maintenance:, in any case and after a list marker", () => {
+    const entries = buildChangelog({
+      "../../docs/changelog/2026-10-01-chore-a.md": "Maintenance: the tools were updated.\n",
+      "../../docs/changelog/2026-10-22-chore-b.md": "- maintenance: a planning note.\n",
+      "../../docs/changelog/2026-10-22-chore-c.md": "* MAINTENANCE: tests only.\n",
+      "../../docs/changelog/2026-10-22-feat-a.md": "A feature with no Maintenance: prefix.\n",
+    });
+    expect(entries).toEqual([
+      { date: "2026-10-22", items: ["A feature with no Maintenance: prefix."] },
+    ]);
+  });
 });
 
 describe("CHANGELOG", () => {

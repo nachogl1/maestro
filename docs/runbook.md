@@ -866,3 +866,9 @@ with their licence texts.
   A release build stops with an error when the file is missing or empty.
 - **In a dev build** (`npm run tauri dev`) the link opens the file only when `npm run notices` ran before the app
   was built; otherwise the red line says the file is missing.
+
+## Settings → Changelog: the newest changes first
+
+- Settings → Changelog shows the 5 newest changes, under the day they were made, newest first. A **Show older**
+  button under them reveals every change; it is not there when there are 5 changes or fewer.
+- Upkeep notes that change nothing you see (lines starting with `Maintenance:`) never show in the list.
