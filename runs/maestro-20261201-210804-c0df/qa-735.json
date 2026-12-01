@@ -1,0 +1,26 @@
+{
+  "run_id": "maestro-20261201-210804-c0df",
+  "issue": 735,
+  "title": "Remove the unused custom update address setting (Settings → Updates → Advanced)",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 737,
+  "merged_at": "2026-12-01T21:25:13Z",
+  "merge_commit": "6cadbab9e02324316a5b3df52d8367039ae9b221",
+  "seam": "The Updates settings path: src/components/settings/UpdatesSettingsPanel.tsx, src/stores/useUpdateStore.ts, src-tauri/src/commands/update.rs",
+  "story": "Settings → Updates used to have a hidden Advanced section where you could type a different address for updates, and nobody used it. That section is gone, and Maestro always updates from its built-in address, the fork's GitHub Releases. An address someone saved there before is now ignored.",
+  "checks": [
+    {
+      "key": "updates-settings/no-advanced-section",
+      "criterion": "Settings → Updates shows no Advanced section and no Custom endpoint box",
+      "steps": "Start Maestro. Open Settings → Updates.",
+      "expected": "Version, Licences, Last checked with Check now, Auto-check, Interval (only when Auto-check is on) and Install on launch, and nothing below them."
+    },
+    {
+      "key": "updates-settings/check-now",
+      "criterion": "Check now still works with the built-in update address",
+      "steps": "Start Maestro. Open Settings → Updates. Click Check now.",
+      "expected": "Checking... then a new Last checked time, or the update notice if a newer version exists; no address error."
+    }
+  ],
+  "no_qa_reason": null
+}

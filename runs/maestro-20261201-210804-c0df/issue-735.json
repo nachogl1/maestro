@@ -1,0 +1,38 @@
+{
+  "run_id": "maestro-20261201-210804-c0df",
+  "issue": 735,
+  "title": "Remove the unused custom update address setting (Settings → Updates → Advanced)",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-01T21:08:05Z",
+  "finished_at": "2026-12-01T21:26:00Z",
+  "outcome": "merged",
+  "pr": 737,
+  "summary": "Removed the unused Custom endpoint box from Settings → Updates (the whole Advanced section), its saved store value and the custom_endpoint option of the Rust update commands; Maestro always updates from its built-in address.",
+  "agents": [
+    {
+      "name": "dev-735",
+      "model": "opus",
+      "tokens_total": 128201,
+      "tokens_source": "tool"
+    },
+    {
+      "name": "review-735-r1",
+      "model": "opus",
+      "tokens_total": 112042,
+      "tokens_source": "tool"
+    }
+  ],
+  "phases": {
+    "qa_seconds": 0,
+    "dev_seconds": 647,
+    "review_seconds": 269,
+    "ci_seconds": 0
+  },
+  "rounds": {
+    "review": 1,
+    "ci": 1
+  },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}
