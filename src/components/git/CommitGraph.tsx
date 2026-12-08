@@ -56,7 +56,8 @@ export function CommitGraph({
   // Compute graph layout
   const { nodes, rails } = useMemo(() => layoutGraph(commits), [commits]);
 
-  // Head commit hash (first commit on current branch)
+  // "Head" commit hash: the first row of the list. The list covers every
+  // branch, so this can be another branch's newest commit, not HEAD.
   const headCommitHash = useMemo(() => {
     if (!currentBranch) return null;
     // The head is typically the first commit in topological order

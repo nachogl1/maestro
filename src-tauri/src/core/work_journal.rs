@@ -1,7 +1,7 @@
 //! The Work Journal file (`work-journal.json`): one crash-safe JSON file that
 //! holds every day page, the deleted-dates list and the journal settings.
 //!
-//! Not the Samurai journal (`samurai_journal.rs`); the two never share code
+//! Not the journal of the removed Samurai feature; the two never shared code
 //! or files.
 //!
 //! - Loading a missing file yields an empty journal and writes nothing.
@@ -19,8 +19,10 @@
 //! journal outward to `<backup folder>/work-journal.json` with the same
 //! temp-then-rename write, and beside it its readable copy `work-journal.md`
 //! (see [`crate::core::work_journal_markdown`]), written only with the JSON.
-//! Only [`restore_from`] ever reads a backup, only the JSON, and only when
-//! the user asks.
+//! Only [`restore_from`] reads a backup's content, only the JSON, and only
+//! when the user asks; before a backup is written, [`backup_owner`] reads
+//! just its `journal_id`, so another computer's backup is not replaced
+//! without asking.
 //!
 //! Restore: [`restore_from`] replaces the whole journal with a backup file
 //! after saving the current one as one safety copy

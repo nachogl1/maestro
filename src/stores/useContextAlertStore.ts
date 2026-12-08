@@ -5,7 +5,7 @@ import { createJSONStorage, persist, type StateStorage } from "zustand/middlewar
 /**
  * Context-usage alert: when a Claude terminal's context window fills past the
  * chosen percentage, its frame blinks red (see `.terminal-cell-context-alert`
- * in globals.css). Picked in the sidebar Settings tab (ContextAlertSection).
+ * in globals.css). Picked in Settings → Notifications (ContextAlertSection).
  */
 
 /** Lowest and highest percent the alert can be set to. */

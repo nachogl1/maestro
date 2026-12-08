@@ -12,7 +12,7 @@ import { useWorkspaceStore, type WorkspaceTab } from "@/stores/useWorkspaceStore
  * The sessions belonging to a project tab.
  * Filters by both session ID and project_path to prevent cross-project session
  * matching — this guards against session ID collision when IDs reset after an
- * app restart. Shared by useProjectStatus and the sidebar Agents section so
+ * app restart. Shared by useProjectStatus and the Agents section so
  * the collision rule can't drift between them.
  */
 export function sessionsForTab(tab: WorkspaceTab, sessions: SessionConfig[]): SessionConfig[] {

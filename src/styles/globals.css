@@ -23,7 +23,7 @@
     --maestro-green: 63 185 80; /* #3fb950 */
     --maestro-red: 220 38 38; /* #dc2626 — error red, distinct from neon accent */
     --maestro-orange: 245 158 11; /* #f59e0b — matches design spec */
-    --maestro-yellow: 234 179 8; /* #eab308 — needs input */
+    --maestro-yellow: 234 179 8; /* #eab308 — warning flag, attention blink, warnings */
     --maestro-purple: 188 140 255; /* #bc8cff */
   }
 

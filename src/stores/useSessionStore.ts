@@ -475,10 +475,6 @@ interface SessionState {
   initListeners: () => Promise<UnlistenFn>;
 }
 
-/**
- * Global session store. Not persisted — sessions are ephemeral and
- * re-fetched from the backend on app launch via `fetchSessions`.
- */
 let listenerCount = 0;
 let pendingInit: Promise<void> | null = null;
 let activeUnlisten: UnlistenFn | null = null;
@@ -766,6 +762,10 @@ function clearStartupTimeout(sessionId: number): void {
   }
 }
 
+/**
+ * Global session store. Not persisted — sessions are ephemeral and
+ * re-fetched from the backend on app launch via `fetchSessions`.
+ */
 export const useSessionStore = create<SessionState>()((set, get) => ({
   sessions: [],
   parkedSessionIds: [],

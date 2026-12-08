@@ -1,6 +1,6 @@
 //! The one temp-file + rename writer shared by every config/state file that
-//! must never be left torn on disk (`.mcp.json`, samurai run configs,
-//! schedule, latches, journal rewrites).
+//! must never be left torn on disk (`.mcp.json`, Claude settings files,
+//! `CLAUDE.md`, the Work Journal, the open-terminals list, trigger history).
 //!
 //! Pattern: write the full content to a temp file in the SAME directory as
 //! the target (so the rename never crosses a filesystem), then rename it over
@@ -26,8 +26,8 @@ pub(crate) const RENAME_RETRY_DELAY: Duration = Duration::from_millis(100);
 
 /// Renames `tmp` over `target`, retrying up to [`RENAME_ATTEMPTS`] times.
 ///
-/// `before_each` runs before EVERY attempt — the journal uses it to re-verify
-/// the target and fold in same-window appends; an `Err` from it aborts.
+/// `before_each` runs before EVERY attempt; an `Err` from it aborts. Every
+/// caller today passes a no-op (the Samurai journal that used it is gone).
 /// `rename` is injectable so tests can fail attempts deterministically.
 pub(crate) fn rename_with_retry(
     tmp: &Path,

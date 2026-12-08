@@ -4,8 +4,8 @@ import { type BackendSessionStatus, isBusyStatus, useSessionStore } from "@/stor
 /**
  * Human label for every session state.
  *
- * The dots collapse most states into "idle" (only two of them animate), but the
- * text must not: `Starting`, `Done`, `Error` and `Timeout` used to read
+ * The status dot collapses every state into two colors (busy or waiting on the
+ * user), but the text must not: `Starting`, `Done`, `Error` and `Timeout` used to read
  * identically to a genuinely idle agent, and a session with no status at all
  * read as nothing (issue #77). Anything unrecognised — including a status the
  * backend added and the frontend has not learned yet — falls back to "No status

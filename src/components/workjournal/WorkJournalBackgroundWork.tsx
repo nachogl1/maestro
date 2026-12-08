@@ -38,8 +38,8 @@ export function WorkJournalBackgroundWork({ tabs }: WorkJournalBackgroundWorkPro
  * check, the candidate run and its suggestions badge listeners.
  */
 function WorkJournalPollers({ tabs }: WorkJournalBackgroundWorkProps) {
-  // Work Journal suggestions: keep the top-bar badge current whether or not
-  // the pane is open (candidates event, window focus, restore or undo).
+  // Work Journal suggestions: keep the icon strip's badge current whether or
+  // not the panel is open (candidates event, window focus, restore or undo).
   useEffect(() => {
     const stopPromise = useWorkJournalCandidatesStore
       .getState()

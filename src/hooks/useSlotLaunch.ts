@@ -395,10 +395,10 @@ export function useSlotLaunch({
               // Send CLI launch command
               await writeStdin(sessionId, `${cliCommand}\r`);
 
-              // Brief delay for CLI initialization.
-              // With session-specific MCP server names (maestro-1, maestro-2, etc.),
-              // we no longer have race conditions on .mcp.json, so we only need
-              // a minimal delay for general CLI startup.
+              // Brief delay for general CLI startup. The MCP entry is not named
+              // per session: every session in a folder shares one "maestro-status"
+              // entry in .mcp.json (session id in its env), which the backend
+              // rewrites under a per-folder lock.
               await new Promise((resolve) => setTimeout(resolve, 500));
             } else {
               console.warn(

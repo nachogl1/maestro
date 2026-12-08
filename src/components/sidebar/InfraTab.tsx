@@ -36,7 +36,7 @@ import { useWorkspaceStore, type WorkspaceTab } from "@/stores/useWorkspaceStore
 import { cardClass, divider, SectionHeader } from "./sectionChrome";
 
 /* ================================================================ */
-/*  INFRA TAB                                                        */
+/*  INFRA PANEL                                                      */
 /* ================================================================ */
 
 /** One Infra group: the first tab opened on a project folder, active when any of its tabs is. */
@@ -61,10 +61,11 @@ function dedupeProjects(tabs: WorkspaceTab[]): InfraProject[] {
 }
 
 /**
- * Infra tab: one collapsible group per open project, so every project's MCP
+ * Infra panel: one collapsible group per open project, so every project's MCP
  * servers, plugins & skills and context docs can be managed from one place
- * without switching tabs. A group the user has not toggled follows the active
- * tab (expanded for the active project, collapsed for the others).
+ * without switching project tabs. A group the user has not toggled follows the
+ * active project tab (expanded for the active project, collapsed for the
+ * others).
  */
 export function InfraTab() {
   const tabs = useWorkspaceStore((s) => s.tabs);
@@ -141,7 +142,7 @@ function InfraSections({ projectPath }: { projectPath: string }) {
   );
 }
 
-/* ── 2. Project Context ── */
+/* ── Project Context ── */
 
 const TIER_LABEL: Record<ContextDoc["tier"], string> = {
   user: "User",
@@ -278,12 +279,12 @@ function ProjectContextSection({ projectPath }: { projectPath: string }) {
   );
 }
 
-/* ── 3. Extensions (MCP, Plugins & Skills) ── */
+/* ── Extensions (MCP, Plugins & Skills) ── */
 
 /**
- * Single sidebar panel that combines MCP servers, plugins and skills into one
- * mini-pane. Each concern keeps its own collapsible sub-group + actions, but
- * they share a single card container so the sidebar reads as one panel.
+ * Single card in the Infra panel that combines MCP servers, plugins and skills
+ * into one mini-pane. Each concern keeps its own collapsible sub-group +
+ * actions, but they share a single card container so it reads as one block.
  */
 function ExtensionsSection({ projectPath }: { projectPath: string }) {
   return (
@@ -301,8 +302,9 @@ function ExtensionsSection({ projectPath }: { projectPath: string }) {
  * (project / local / user), with per-server toggle / edit / delete actions
  * that write to Claude Code's real config files.
  *
- * Status dot: green = enabled for this project, gray = disabled via
- * Claude Code's per-project disable lists in ~/.claude.json.
+ * Status dot: green = enabled for this project, yellow = awaiting approval
+ * (Claude won't load it until enabled), gray = disabled via Claude Code's
+ * per-project disable lists in ~/.claude.json.
  */
 function McpScopeGroup({
   label,
@@ -717,7 +719,7 @@ function MCPServersSection({ projectPath }: { projectPath: string }) {
   );
 }
 
-/* ── 6. Plugins & Skills ── */
+/* ── Plugins & Skills ── */
 
 /** Maps a plugin source to a coarse Project/User/Global scope. */
 type PluginScope = "project" | "user" | "global";

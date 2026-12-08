@@ -14,7 +14,7 @@ import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 import { badgeBaseClass, cardClass, SESSION_STATUS_BADGES, SectionHeader } from "./sectionChrome";
 
 /**
- * Injector tab: tick any of the terminals Maestro is running (across every
+ * Injector panel: tick any of the terminals Maestro is running (across every
  * project), type one message, and it is typed and submitted into all of them
  * at the same time. Delivery is the backend's two-frame submit (body, then a
  * lone Enter after a settle gap), the same path `/rename` takes.

@@ -1,7 +1,7 @@
 //! The Work Journal's temporary activity file: `<app data>/work-journal/activity.json`.
 //!
-//! It holds three kinds of short-lived entries (PRD "Candidates" → "Temporary
-//! file", and "Data model"):
+//! It holds three kinds of short-lived entries behind the suggestions (PRD
+//! §3.8 "Work Journal"):
 //!
 //! - **Candidates** a candidate run proposed for a day page, while they are
 //!   still pending or after the user rejected them (kept for same-day
@@ -746,7 +746,7 @@ async fn save(
 /// `YYYY-MM-DD` and `time` as `HH:MM` (zero-padded, so `2026-1-5` and `9:5`
 /// become `2026-01-05` and `09:05`), text folded to one non-empty line and
 /// capped by [`cap_candidate_text`] (an over-long meeting line is an error).
-/// Use it to drop bad lines before [`add_candidates`], which rejects a whole
+/// Use it to drop bad lines before [`write_candidates`], which rejects a whole
 /// batch if any one is invalid.
 pub fn validate_candidate(candidate: &NewCandidate) -> ActivityResult<NewCandidate> {
     let date = NaiveDate::parse_from_str(&candidate.date, "%Y-%m-%d")
@@ -992,7 +992,7 @@ fn in_window(record: &TerminalRecord, start: DateTime<Utc>, end: DateTime<Utc>) 
 }
 
 /// Terminal records that were running at any moment in `[start, end)`.
-#[allow(dead_code)] // first used by issue #308 (activity time window)
+#[allow(dead_code)] // used in production since issue #308 (activity time window)
 pub async fn list_terminal_records(
     dir: &Path,
     start: DateTime<Utc>,

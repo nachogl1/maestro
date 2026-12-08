@@ -5,7 +5,7 @@ import {
 import { useWorkJournalStore } from "@/stores/useWorkJournalStore";
 
 /**
- * The top-bar Work Journal button's accessible name. The button's label hides
+ * The Work Journal icon's accessible name (left icon strip). The button's label hides
  * its badge and dot from screen readers, so it says what they show, e.g.
  * "Work Journal, 3 suggestions waiting, unsaved changes".
  */
@@ -19,7 +19,7 @@ export function useWorkJournalButtonLabel(): string {
 }
 
 /**
- * Count badge on the top-bar Work Journal button: today's pending
+ * Count badge on the Work Journal icon in the left icon strip: today's pending
  * suggestions. Other days and rejected ones do not count; renders nothing at
  * zero. The parent button must be `relative`.
  */
@@ -38,8 +38,8 @@ export function WorkJournalSuggestionsBadge() {
 }
 
 /**
- * Dot on the top-bar Work Journal button while some page text could not be
- * saved (it is being retried). Shown with the pane closed too. The parent
+ * Dot on the Work Journal icon in the left icon strip while some page text
+ * could not be saved (it is being retried). Shown with the panel closed too. The parent
  * button must be `relative`.
  */
 export function WorkJournalUnsavedDot() {

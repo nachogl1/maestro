@@ -17,11 +17,11 @@ const MIDNIGHT_SLACK_MS = 1_000;
 export const WORK_JOURNAL_DATE_CHECK_MS = 60_000;
 
 /**
- * Work Journal day pages, mounted once via `useBackgroundPollers` in the main
+ * Work Journal day pages, mounted once via `WorkJournalBackgroundWork` in the main
  * window: creates the missing day pages up to today on start, and again when
  * the local date changes while Maestro runs (midnight timer, a once-a-minute
- * date compare, window focus or visibility), with the pane open or closed.
- * The pane keeps its own calls; the store shares a call for the same date
+ * date compare, window focus or visibility), with the panel open or closed.
+ * The panel keeps its own calls; the store shares a call for the same date
  * while it runs. The pop-out window never runs this.
  */
 export function useWorkJournalDayPages(): void {

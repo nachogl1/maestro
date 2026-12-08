@@ -10,7 +10,7 @@ interface SessionActivity {
   /**
    * Every Claude conversation UUID that has run in this terminal. Unlike
    * `events` (capped at MAX_EVENTS_PER_SESSION) these are never evicted —
-   * the History tab's double-resume guard reads them, and a guard derived
+   * the History panel's double-resume guard reads them, and a guard derived
    * from the capped event list broke on long sessions.
    */
   conversationUuids: string[];

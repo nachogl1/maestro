@@ -7,8 +7,8 @@
 //! and that does not submit: the CLI's input reads a single large, fast
 //! chunk as a **paste**, so the trailing carriage return lands in the input
 //! box as a newline instead of ending the prompt. Observed live — the launch
-//! brief sat in the box, fully typed and never sent, and with it every
-//! downstream instruction in the supervision chain.
+//! brief of the since-removed Samurai feature sat in the box, fully typed and
+//! never sent.
 //!
 //! The fix is to stop making the submit part of the pasted payload: write
 //! the instruction, let the CLI settle out of its paste burst, then write a
@@ -18,10 +18,10 @@
 //! of the CLI's input handling, not a user preference, and a value the user
 //! could set to 0 would silently resurrect the original bug.
 //!
-//! Issue #103: a FIXED gap is not enough either. The gen-1 launch brief is a
-//! multi-KB paste, and when the CLI is still consuming the burst 250 ms in,
-//! the Enter is read as part of the paste (or dropped) and the brief sits in
-//! the input box unsubmitted. The gap therefore scales with the payload
+//! Issue #103: a FIXED gap is not enough either. A multi-KB paste (the
+//! Samurai launch brief was one) is still being consumed 250 ms in, so the
+//! Enter is read as part of the paste (or dropped) and the text sits in the
+//! input box unsubmitted. The gap therefore scales with the payload
 //! ([`submit_delay`]).
 //!
 //! **The body itself is typed in chunks, not in one burst.** Observed live
@@ -58,10 +58,10 @@ pub const SUBMIT_DELAY_CAP: Duration = Duration::from_secs(2);
 /// Sizing rationale: 250 ms proved sufficient for short instructions but was
 /// observed live (2026-08-12) to lose the Enter after the multi-KB launch
 /// brief. The CLI consumes a paste in chunks with re-renders in between, so
-/// the time it needs grows with payload size; since nobody is typing in a
-/// supervised terminal at delivery time and the write task is
-/// fire-and-forget, over-waiting is free while under-waiting strands the
-/// run — hence a deliberately generous slope with a hard cap.
+/// the time it needs grows with payload size; since the write task is
+/// fire-and-forget, over-waiting only delays the Enter while under-waiting
+/// leaves the message unsent — hence a deliberately generous slope with a
+/// hard cap.
 pub fn submit_delay(payload_bytes: usize) -> Duration {
     Duration::from_millis(payload_bytes as u64 / 2).clamp(SUBMIT_DELAY, SUBMIT_DELAY_CAP)
 }

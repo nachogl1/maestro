@@ -37,7 +37,7 @@ function runWithOpenProjects(): void {
 }
 
 /**
- * Work Journal candidate timer, mounted once via `useBackgroundPollers`:
+ * Work Journal candidate timer, mounted once via `WorkJournalBackgroundWork`:
  * keeps the open projects in the run store (for "Run now" too), reads the
  * run settings on start, runs one catch-up run shortly after start (the
  * backend covers the time since the last run), then one run every "run every

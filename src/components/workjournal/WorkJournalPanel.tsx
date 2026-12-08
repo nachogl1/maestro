@@ -65,7 +65,7 @@ export interface WorkJournalPanelProps {
 }
 
 /**
- * Right-pane Work Journal view: one day page at a time. The header has
+ * Work Journal panel view: one day page at a time. The header has
  * previous/next day arrows, the editable title, Today, and a menu right of
  * the title with a jump-to-date picker, "new page for a date", delete, Report
  * (the supervisor report dialog) and pop-out (the journal in its own window);
@@ -119,7 +119,7 @@ export function WorkJournalPanel({ inWindow = false }: WorkJournalPanelProps) {
       if (now === knownDateRef.current) return;
       knownDateRef.current = now;
       void ensurePages(now);
-      // The top-bar badge counts the new day's suggestions from now on.
+      // The icon strip's badge counts the new day's suggestions from now on.
       void useWorkJournalCandidatesStore.getState().refreshToday();
     };
     let timer: ReturnType<typeof setTimeout>;

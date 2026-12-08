@@ -1,11 +1,11 @@
-//! AI-written names and two-sentence summaries for the sidebar History tab.
+//! AI-written names and two-sentence summaries for the History panel.
 //!
 //! A past conversation's opening prompt rarely says what it turned into, so
 //! each row is labelled by a short headless `claude -p` run (Haiku, no tools)
 //! over a condensed copy of the transcript. Results are cached in app data,
 //! keyed by session id and invalidated when the conversation grows, so a
 //! summary costs one model call per conversation per change — not one per
-//! sidebar render.
+//! History render.
 
 use std::collections::HashMap;
 use std::fs;

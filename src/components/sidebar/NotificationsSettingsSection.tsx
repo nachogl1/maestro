@@ -5,8 +5,7 @@ import { useGitHubWatchdogStore } from "@/stores/useGitHubWatchdogStore";
 import { cardClass, SectionHeader } from "./sectionChrome";
 
 /**
- * Settings card (Settings → Notifications) for every background notification Maestro raises
- * (follows the UpdateSettingsSection pattern).
+ * Settings card (Settings → Notifications) for the background notifications Maestro raises.
  *
  * One toggle covers the GitHub watchdog. It mutes toasts only: the watchdog
  * keeps watching, and its badges stay on either way, so nothing is ever

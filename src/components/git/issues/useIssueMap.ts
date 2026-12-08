@@ -38,8 +38,8 @@ export interface IssueMapState {
  * Local data for the issue map modal.
  *
  * Deliberately NOT in `useGitHubStore`: the modal fetches a wider set (every
- * state, up to MAP_ISSUE_LIMIT) than the sidebar list, and writing it into the
- * store would clobber what the sidebar shows.
+ * state, up to MAP_ISSUE_LIMIT) than the Git panel's issue list, and writing it
+ * into the store would clobber what that list shows.
  */
 export function useIssueMap(repoPath: string, search: string): IssueMapState {
   const [issues, setIssues] = useState<IssueInfo[]>([]);

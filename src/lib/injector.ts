@@ -1,5 +1,5 @@
 /**
- * Injector sidebar tab: send one message to many running terminals at once.
+ * Injector panel: send one message to many running terminals at once.
  */
 import { invoke } from "@tauri-apps/api/core";
 

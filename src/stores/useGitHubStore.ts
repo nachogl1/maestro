@@ -142,7 +142,6 @@ export interface DiscussionDetail extends DiscussionInfo {
   comments: Comment[];
 }
 
-/** Merge method for pull requests. */
 /** Filter state for PRs. */
 export type PrFilterState = "open" | "closed" | "merged" | "all";
 
@@ -228,7 +227,7 @@ interface GitHubState {
 /**
  * Default search filters applied on first load (and on `reset()`).
  * The quick chips in PullRequestFilters/IssueFilters derive their active
- * state from these clauses, so "Mine"/"Assigned" light up automatically.
+ * state from these clauses; both defaults are empty, so no chip starts lit.
  * Clearing the search box still shows everything.
  * PRs default to empty (= all open PRs): the PR tab is a monitoring tower
  * over the whole repo, not just the current user's own PRs.

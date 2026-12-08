@@ -3,7 +3,7 @@
 //! now", a headless `claude -p` turns the window's activity into one-line
 //! candidates and stores them as pending in the temporary activity file.
 //!
-//! PRD "Candidates": the run is given, per date, that date's activity, its
+//! The run is given, per date, that date's activity, its
 //! page text and its pending and rejected candidates (same-day duplicate
 //! removal only, never older pages). The reply contract is one candidate per
 //! line, `HH:MM - action | source | project`, parsed strictly (issue #498 added
@@ -2156,7 +2156,7 @@ async fn run_date<S: RunSources>(
 mod tests {
     use super::*;
 
-    /// Granola's official MCP server, the URL the PRD's setup command adds.
+    /// Granola's official MCP server URL.
     const GRANOLA_URL: &str = "https://mcp.granola.ai/mcp";
     use crate::core::work_journal::{PageOrigin, WorkJournalPage};
     use crate::core::work_journal_activity::CandidateState;

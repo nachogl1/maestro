@@ -480,7 +480,7 @@ export function McpServerEditorModal({
             </>
           )}
 
-          {/* Enabled (custom servers only — managed servers toggle from the sidebar) */}
+          {/* Enabled (custom servers only — managed servers toggle from the Infra panel) */}
           {isCustom && (
             <section>
               <label className="flex items-center gap-2 text-xs text-maestro-text">

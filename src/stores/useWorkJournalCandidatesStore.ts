@@ -226,7 +226,7 @@ interface WorkJournalCandidatesState {
   rejectMany: (candidates: WorkJournalCandidate[]) => Promise<string[]>;
   clearError: () => void;
   /**
-   * Starts the app-lifetime refreshers, once (from `useBackgroundPollers`,
+   * Starts the app-lifetime refreshers, once (from `WorkJournalBackgroundWork`,
    * and in the pop-out window): the candidates event, an accept or reject
    * in the other window, window focus, local midnight (plus a once-a-minute
    * date compare for a PC that slept through it), and a journal
@@ -273,7 +273,7 @@ function nextSeq(date: string): number {
 }
 
 /**
- * Work Journal candidates for the suggestions box and the top-bar badge.
+ * Work Journal candidates for the suggestions box and the icon strip's badge.
  * The activity file is the source of truth; this is a per-date read cache.
  */
 export const useWorkJournalCandidatesStore = create<WorkJournalCandidatesState>((set, get) => {

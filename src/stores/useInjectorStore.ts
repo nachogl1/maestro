@@ -2,9 +2,9 @@ import { create } from "zustand";
 import type { InjectorRunResult } from "@/lib/injector";
 
 /**
- * Injector sidebar tab state. Lives in a store (not component state) so the
- * draft message and the ticked terminals survive switching sidebar tabs —
- * every tab's content unmounts when another tab is shown.
+ * Injector panel state. Lives in a store (not component state) so the
+ * draft message and the ticked terminals survive closing the panel — its
+ * content unmounts while it is closed.
  *
  * Runtime-only: session ids never survive an app restart, so nothing here
  * is persisted.

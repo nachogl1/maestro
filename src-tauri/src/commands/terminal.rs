@@ -273,7 +273,7 @@ pub async fn save_pasted_image(request: tauri::ipc::Request<'_>) -> Result<Strin
 /// Used to clean up orphaned sessions when the frontend reloads.
 /// Clears both PTY processes (ProcessManager) and session metadata
 /// (SessionManager) to prevent stale "idle" sessions from appearing
-/// in the sidebar after a page reload.
+/// in the Agents list after a page reload.
 /// Returns the number of PTY sessions that were killed.
 #[tauri::command]
 pub async fn kill_all_sessions(
