@@ -1,0 +1,20 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 750,
+  "title": "Correct wrong and outdated code comments",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-08T22:34:00Z",
+  "finished_at": "2026-12-08T23:05:40Z",
+  "outcome": "merged",
+  "pr": 762,
+  "summary": "Corrected 157 wrong or outdated code comments in 93 files across src/ and src-tauri/src/; 13 listed items were already gone with code removed earlier in the epic and 1 was left unchanged because it was accurate. Comments only: no code, test or user-visible text changed.",
+  "agents": [
+    { "name": "dev-750", "model": "opus", "tokens_total": 299965, "tokens_source": "tool" },
+    { "name": "review-750-r1", "model": "opus", "tokens_total": 218266, "tokens_source": "tool" }
+  ],
+  "phases": { "qa_seconds": 0, "dev_seconds": 1432, "review_seconds": 428, "ci_seconds": 0 },
+  "rounds": { "review": 1, "ci": 1 },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}

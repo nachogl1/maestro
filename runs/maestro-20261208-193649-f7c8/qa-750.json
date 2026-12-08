@@ -1,0 +1,13 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 750,
+  "title": "Correct wrong and outdated code comments",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 762,
+  "merged_at": "2026-12-08T23:05:40Z",
+  "merge_commit": "8b59b3473d451fd24255f64cd1915da66e97a541",
+  "seam": "Comments only, across src/ and src-tauri/src/",
+  "story": "Wrong and outdated comments in the code were corrected. Nothing in the app changed.",
+  "checks": [],
+  "no_qa_reason": "Only code comments changed; there is nothing a user could see or drive."
+}
