@@ -1,0 +1,13 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 749,
+  "title": "Documents: remove the outdated architecture overview and correct the run-book",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 760,
+  "merged_at": "2026-12-08T22:17:24Z",
+  "merge_commit": "6a276d40c797df3f75d5f90aec360511dbd21218",
+  "seam": "ARCHITECTURE-OVERVIEW.md, docs/runbook.md, and the header comment of .github/workflows/release.yml",
+  "story": "An outdated architecture document was deleted and the run-book was corrected where it no longer matched the app or the public site. Nothing in the app changed.",
+  "checks": [],
+  "no_qa_reason": "Documents and one workflow comment only; there is nothing in the app to drive."
+}
