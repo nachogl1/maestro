@@ -1,0 +1,24 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 743,
+  "title": "Security: update serde_json to a version without the known advisories",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-08T19:37:14Z",
+  "finished_at": "2026-12-08T20:09:20Z",
+  "outcome": "merged",
+  "pr": 753,
+  "summary": "Moved serde_json to 1.0.157 in the root Cargo.lock and raised the minimum version in the three Cargo.toml files that name it; cargo audit went from 9 advisories to 6 (the 6 left are the zip ones the story leaves out).",
+  "agents": [
+    { "name": "dev-743", "model": "opus", "tokens_total": 110351, "tokens_source": "tool" },
+    { "name": "review-743-r1", "model": "opus", "tokens_total": 106484, "tokens_source": "tool" }
+  ],
+  "phases": { "qa_seconds": 0, "dev_seconds": 1199, "review_seconds": 328, "ci_seconds": 300 },
+  "rounds": { "review": 1, "ci": 1 },
+  "friction": [
+    "The Windows-only Rust test test_a_timed_out_run_leaves_no_child_process_on_windows failed once on untouched develop under load, so dev-743 reported INHERITED RED; a second full run was green (1003 passed), the flake was filed as issue #752 and the orchestrator resumed the story instead of stopping it — about 15 minutes lost"
+  ],
+  "lessons_learned": [
+    "On Windows, one local failure of test_a_timed_out_run_leaves_no_child_process_on_windows is the known flake of issue #752 (CI on Linux never runs it): tell every dev agent up front to re-run the Rust suite once and name #752 instead of reporting INHERITED RED"
+  ],
+  "deferred": []
+}

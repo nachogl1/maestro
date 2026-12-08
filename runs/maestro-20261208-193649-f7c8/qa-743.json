@@ -1,0 +1,13 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 743,
+  "title": "Security: update serde_json to a version without the known advisories",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 753,
+  "merged_at": "2026-12-08T20:09:20Z",
+  "merge_commit": "cb1cec28fdd771a49408e607f6a03d8f3047c236",
+  "seam": "The root Cargo.lock and the Cargo.toml files of the workspace (src-tauri/, maestro-mcp-server/)",
+  "story": "This story only moved the serde_json library to a version without known security advisories. No screen, command or output changed.",
+  "checks": [],
+  "no_qa_reason": "A library version update with nothing a user could see or drive."
+}
