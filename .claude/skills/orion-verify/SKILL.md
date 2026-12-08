@@ -46,7 +46,7 @@ It prints one line per finding (`ok`, `WARN`, `FAIL`) and a closing count; exit 
 script is missing, orion is not installed here: say so, say that orion is installed by running its `init` against this project, and stop.
 
 Apply the fix for every `FAIL` **without asking** — these only repair what orion installed and never change what the
-project wrote:
+project wrote — except where its row says the fix **needs a yes**:
 
 | Finding | Fix |
 |---|---|
@@ -56,6 +56,9 @@ project wrote:
 | `claude-md-old-import` | Delete the retired `@.claude/orion/ORION.md` line |
 | `settings-hook` more than once | Remove the duplicate `SessionStart` entries whose command contains `/.claude/orion/orion.sh`, keep one |
 | `settings-json`, `config-json`, `config-update-mode` | Read the file, repair the syntax or the value (`ask`, `auto` or `off`; a `config.json` saved as UTF-16 is saved again as UTF-8); if the intent is unclear, ask |
+| `config-branch-limit`, `config-worktree-limit` | Read `.claude/orion/config.json` and repair the value of `branchLimit` or `worktreeLimit`: a whole number (the default is `20`) or `off`, nothing else (`"Off"` becomes `off`); if the intent is unclear, ask |
+| `claude-md` (the file is missing) | `bash .claude/orion/orion.sh repair`: it writes the starter `CLAUDE.md` (the import line and the slots to fill), which is the project's own from then on; step 2 reports its slots as still to fill |
+| `skill-duplicate` | Two folders under `.claude/skills/` declare the same `name:`. When one of the two folders is the project's own (no `.orion-managed` marker), the fix **needs a yes**: name both folders, then offer to rename the project's skill (its folder and its `name:` together) or remove it; never touch it without the yes. When both are orion's, one of them also has a `skill-name` `FAIL`, and `repair` fixes both |
 
 `WARN` lines are **reported** (slots, a locally edited rules copy, a user-level skill shadowing a project one) except
 `changelog-missing`, fixed **without asking** since it only adds a file (create `docs/changelog/README.md` holding a
@@ -76,6 +79,10 @@ handled as `github-default` below), and these, which **need a yes**:
 - `github-default` — GitHub's default branch is not the declared development branch, so the skills merge daily work
   into the wrong branch. Offer the command the finding prints (it makes GitHub match the declared names), run only on
   a yes; or, when the person says the declared name is the wrong one, the same command with the right names.
+- `ci-branches` — a workflow checks only pull requests into the branches its `pull_request` filter lists, and the
+  development or the release branch is not one of them, so a pull request into that branch gets no checks there,
+  which the rules count as red. Read the file: offer the exact edit (the branch added to that filter, shown as a
+  before/after), applied only on a yes. The workflow is the project's file: never edit it without the yes.
 
 - `git-ignored` — teammates would not get orion with a clone. Read `.gitignore` (and any nested one the files sit
   under), then propose the exact lines that make every listed file tracked, and show them as a before/after. Git
@@ -133,7 +140,15 @@ Then judge the project's file against the mandatory one:
    number of parallel workers): never work out or fill its command. Offer once, as **needs a yes**, to delete the
    row; kept, it changes nothing.
 5. **Stale references** — a path, command or file the project's `CLAUDE.md` names that does not exist in the project.
-   **Reported**.
+   **Reported**. So is every skill it names (as `/<name>`, by its folder name, or by a path into one, such as
+   `~/.claude/skills/<name>/`) that is not installed under `.claude/skills/`, even when it exists at user level on
+   this computer: teammates without it cannot follow that rule, and step 3 never reads it, so nothing vouches that it
+   keeps the mandatory rules. A command in the project's `.claude/commands/` and a built-in Claude Code command are
+   not such skills. Name the skill and the line, and offer the two fixes, each applied only on a yes in step 5: copy
+   the skill into the project's `.claude/skills/` (the person first reads it for personal data and machine paths,
+   since it becomes a shared file; step 3 then judges it like any project skill), or remove the reference. A plugin
+   skill (`<plugin>:<skill>`) cannot be copied: offer only to remove the reference, or to name the plugin in
+   `CLAUDE.md` as something every teammate installs.
 
 Edit only after a yes, with the smallest change: never reorder or rewrite the rest of the file.
 
@@ -171,6 +186,23 @@ title (or is added there when there was none), and nothing else in the file chan
 skill that reads it asks the same question. No `docs/ADRs/` folder, or every line known → nothing to report. A
 skill's `VERIFY.md` that checks the same lines (step 3) adds no second line for the same ADR: each is listed once,
 here.
+
+### The CI workflows
+
+Read every workflow under `.github/workflows/`, if any. CI must check every pull request into the development branch
+and into the release branch (`developBranch`, `releaseBranch` in `.claude/orion/config.json`), and only a workflow that
+deploys stays limited to the release branch. `ci-branches` in step 1 already lists a `pull_request` filter that leaves
+a branch out; add only what it cannot see:
+
+- **No workflow checks pull requests at all** (none has a `pull_request` trigger) — **reported**: every pull request
+  gets no checks, which counts as red, so no agent can merge.
+- **A deploy that runs from the development branch** when it differs from the release branch (a workflow that
+  publishes the product, triggered by a push to it) — **needs a yes**: quote the trigger and propose limiting it to
+  the release branch.
+- **A filter the script cannot read** (a flow-style trigger such as `on: { pull_request: { branches: [...] } }`, or a
+  `!<name>` entry that excludes a branch) — judged by reading, as `ci-branches` would.
+
+No `.github/workflows/` folder → **reported** as "no CI workflows found; pull requests get no checks".
 
 ## Step 3 — the skills
 

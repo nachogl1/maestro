@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
 # orion status line for Claude Code (baseline)
 #
-# Segments (left to right):
-#   - session alive time (cyan)
-#   - session or agent name (bold white; the agent's name when run with
-#     --agent, else the session's name from --name, /rename or its AI title)
-#   - context usage % (green/yellow/red)
-#   - git branch (or "detached:<short commit id>" on a detached HEAD) + state
-#     words (stashed / untracked / modified / unstaged / unpushed)
-#   - cost: API-equivalent USD for the open session (green) + current
-#     calendar month to date across all projects (blue), aggregated from
-#     local transcripts by ccusage (cached, background-refreshed via `npx`)
-#   - model name (cyan)
-#   - reasoning effort (color-coded by level; omitted when unsupported)
-#   - subscription usage limits, rightmost: 5-hour window (bright magenta) and
-#     7-day window (bright blue), each "used % + time until it resets"
-#   - second line: current working directory, then "wkt:<name>" when the
-#     session itself runs inside a linked git worktree (omitted otherwise)
+# Four short lines, by topic (segments left to right):
+#   1. the session:
+#      - session alive time (cyan)
+#      - session or agent name (bold white; the agent's name when run with
+#        --agent, else the session's name from --name, /rename or its AI title)
+#      - context usage % (green/yellow/red)
+#      - model name (cyan)
+#      - reasoning effort (color-coded by level; omitted when unsupported)
+#   2. spending and limits:
+#      - cost: API-equivalent USD for the open session (green) + current
+#        calendar month to date across all projects (blue), aggregated from
+#        local transcripts by ccusage (cached, background-refreshed via `npx`)
+#      - subscription usage limits: 5-hour window (bright magenta) and 7-day
+#        window (bright blue), each "used % + time until it resets"
+#   3. git (not drawn outside a git repository): branch (or
+#      "detached:<short commit id>" on a detached HEAD) + state words
+#      (stashed / untracked / modified / unstaged / unpushed)
+#   4. the folder: current working directory, then "wkt:<name>" when the
+#      session itself runs inside a linked git worktree (omitted otherwise)
 #
 # Requirements: bash (Git Bash on Windows), jq. Optional:
 # node/npx (month-to-date cost segment — shows "$..." until available).
@@ -152,7 +155,7 @@ if ! $_month_fresh; then
     # First day of the current calendar month (YYYYMM01) — month-to-date, not
     # a rolling 30-day window. Pure strftime, so GNU and BSD `date` both work.
     _since=$(date +%Y%m01)
-    _total=$(npx -y ccusage daily --json --since "$_since" 2>/dev/null | jq -r '.totals.totalCost // empty' | tr -d '\r')
+    _total=$(npx -y ccusage@20.1.2 daily --json --since "$_since" 2>/dev/null | jq -r '.totals.totalCost // empty' | tr -d '\r')
     if [ -n "$_total" ]; then
       _tmp="${month_cache}.tmp.$$"
       printf '%.2f' "$_total" > "$_tmp" 2>/dev/null && mv "$_tmp" "$month_cache"
@@ -361,56 +364,43 @@ usage_5h_segment=$(_usage_segment "5h" "$five_h_pct" "$five_h_reset" '\033[1;35m
 usage_7d_segment=$(_usage_segment "7d" "$seven_d_pct" "$seven_d_reset" '\033[1;34m') # bright blue
 
 # ---------------------------------------------------------------------------
-# Assemble output
+# Assemble output — four short lines by topic, so none runs off the screen:
+#   1. the session: alive time | name | context | model | effort
+#   2. spending and limits: costs | 5-hour window | 7-day window
+#   3. git: branch + state words (not drawn outside a git repository)
+#   4. the folder: working directory | worktree tag
 # ---------------------------------------------------------------------------
-if [ -n "$cost_segment" ]; then
-  cost_suffix="  |  ${cost_segment}"
-else
-  cost_suffix=""
-fi
 
-# Model + effort sit to the right of cost: | modelname | effort:level
-if [ -n "$model_segment" ]; then
-  cost_suffix="${cost_suffix}  |  ${model_segment}"
-fi
-if [ -n "$effort_segment" ]; then
-  cost_suffix="${cost_suffix}  |  ${effort_segment}"
-fi
-# Usage-limit windows sit rightmost of all, after effort
-if [ -n "$usage_5h_segment" ]; then
-  cost_suffix="${cost_suffix}  |  ${usage_5h_segment}"
-fi
-if [ -n "$usage_7d_segment" ]; then
-  cost_suffix="${cost_suffix}  |  ${usage_7d_segment}"
-fi
+# Echo the non-empty arguments joined with "  |  " (nothing when all are empty).
+_join_segments() {
+  local _out="" _seg
+  for _seg in "$@"; do
+    [ -n "$_seg" ] || continue
+    if [ -n "$_out" ]; then _out="${_out}  |  ${_seg}"; else _out="$_seg"; fi
+  done
+  printf '%s' "$_out"
+}
 
 if [ -n "$alive_segment" ]; then
-  prefix="\033[0;36m${alive_segment}\033[0m  |  "
-else
-  prefix=""
+  alive_segment="\033[0;36m${alive_segment}\033[0m"
 fi
 
-if [ -n "$name_segment" ]; then
-  prefix="${prefix}${name_segment}  |  "
-fi
-
-if [ -n "$git_segment" ]; then
-  line1="${prefix}${ctx_segment}  |  ${git_segment}${cost_suffix}"
-else
-  line1="${prefix}${ctx_segment}${cost_suffix}"
-fi
+session_line=$(_join_segments "$alive_segment" "$name_segment" "$ctx_segment" "$model_segment" "$effort_segment")
+spend_line=$(_join_segments "$cost_segment" "$usage_5h_segment" "$usage_7d_segment")
 
 # Worktree tag — "wkt:<name>" after the path when the session itself runs in
 # a linked git worktree. Claude Code sends the name (workspace.git_worktree,
 # else worktree.name in a --worktree session), so it costs no git call; it is
 # absent in the main checkout or on an older Claude Code: nothing is drawn.
-line2="$cwd"
+folder_line="$cwd"
 if [ -n "$worktree_name" ]; then
-  line2="${line2}  |  wkt:${worktree_name}"
+  folder_line="${folder_line}  |  wkt:${worktree_name}"
 fi
 
-# %b expands the \033 color literals in the segments; the second line (cwd and
-# worktree name) goes through %s verbatim, so a % or \ in a path (or branch or
-# worktree name) can never be treated as a printf format directive and corrupt
-# the line.
-printf '%b\n%s' "$line1" "$line2"
+# %b expands the \033 color literals in the segments; the folder line (cwd and
+# worktree name) goes through %s verbatim, so a % or \ in a path (or worktree
+# name) can never be treated as a printf format directive and corrupt the line.
+for _line in "$session_line" "$spend_line" "$git_segment"; do
+  [ -n "$_line" ] && printf '%b\n' "$_line"
+done
+printf '%s' "$folder_line"
