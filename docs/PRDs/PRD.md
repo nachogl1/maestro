@@ -7,7 +7,7 @@ Where the code and an older document disagree, the code is what this file descri
 ## 1. What Maestro is
 
 Maestro is a desktop app (Windows and macOS; Linux built from source) for one developer who runs many AI coding
-agents at once — mostly Claude Code, also other AI command lines — across several projects. It puts every agent's
+agents at once — Claude Code, beside plain shell terminals — across several projects. It puts every agent's
 terminal on one screen, tells the person which agent needs them, keeps agents that need nobody out of the way, and
 keeps a daily work journal of what was done.
 
@@ -47,16 +47,18 @@ Where the two differ on something section 4 covers, section 4 holds.
 ### 3.1 Projects, terminals and views
 
 - Projects open as tabs (the `+` button); Ctrl+Tab and
-  Ctrl+Shift+Tab cycle them; Mod+Shift+Left/Right moves a tab (Mod = Ctrl, or Cmd on macOS). Hidden projects keep
+  Ctrl+Shift+Tab cycle them; Mod+Shift+Left/Right moves a tab while that project tab has keyboard focus (Mod = Ctrl,
+  or Cmd on macOS). Hidden projects keep
   their terminals running. A multi-repo workspace gets a repository-and-branch picker when a terminal is created.
 - Mod+T adds a terminal card with the cursor in its name box; Enter launches it. Alt+R renames, Alt+W closes (after
-  asking), Alt+Shift+P pins (a pinned terminal stays visible in a strip while other projects are shown), Alt+Shift+F
+  asking), Alt+Shift+P pins or unpins, only while the terminal is zoomed, in eagle view or already pinned (a pinned
+  terminal stays visible in a strip while other projects are shown), Alt+Shift+F
   flags it yellow. Font size has a setting and View-menu zoom from 25 to 500 %.
 - Eagle view (Mod+G) shows every project's terminals; its `+` asks which project. Zoom (Mod+1) maximises the
   focused terminal; Alt+Left/Right switch while zoomed. Tidy up (Alt+T) puts every terminal in one row of
   full-height columns. Mod+Alt+Left/Right moves focus in every view; Alt+Shift+arrows swap the focused terminal with
   its neighbour. Terminals, project tabs, the zoom strip and the parked pills can be dragged.
-- The header shows a red "Context threshold reached" pill (an icon only with many terminals) and a blinking red frame
+- The header shows a small red warning icon (its hover text reads "Context threshold reached") and a blinking red frame
   when a Claude terminal's context use reaches the alert percent (default 35 %, set in Settings → Notifications).
 
 ### 3.2 Status, parking and attention
@@ -94,7 +96,9 @@ Where the two differ on something section 4 covers, section 4 holds.
 - The Git panel (Mod+2) has Commits (graph and changed files), Branches (search, check out, create, rename, delete,
   fetch with prune, worktrees with an unsaved-work warning), Status (changed files per worktree, side-by-side diff,
   discard), and — with `gh` signed in — PRs (filters, detail; no actions menu), Issues (filter,
-  search, comment, close, reopen, assignees) and Discussions (read and comment). In eagle view it is a per-project
+  search, comment, close, reopen; assignees are neither shown nor changed here, only filtered (the Assigned chip,
+  or `assignee:` in the search box); the issue map shows them) and Discussions (read and comment). In eagle view
+  it is a per-project
   carousel. Review requests and assigned issues are polled every 5 minutes and announced as toasts. A top-bar PRs
   pill totals every open pull request across open projects (shown whenever there is one) and opens a dropdown:
   projects with open pull requests, then their pull requests (the ones waiting for your review first, marked with a
@@ -152,10 +156,10 @@ Where the two differ on something section 4 covers, section 4 holds.
 - Suggestions: a headless Claude CLI run — shortly after start, then every N hours, or "Run now" — reads the day's
   Claude conversations, the configured git user's commits, the person's GitHub pull requests and issues through
   `gh`, terminal sessions, and optionally Granola meetings, and proposes one line per project. Each suggestion shows
-  its text on its own line, a project pill in the project's colour and a source tag; Accept (green) appends a plain
-  `HH:MM - text` line to the page, Reject (red) hides it for the day. A missing Granola tool shows a warning.
+  its text on its own line, a project pill in the project's colour and a source tag; Accept (green) adds an entry
+  card at the end of the page (§4.7), Reject (red) hides it for the day. A missing Granola tool shows a warning.
 - Report: for a date range (default 7 days, up to 92), a facts-only, first-person, past-tense HTML report written to
-  the chosen report folder, leaving out empty and weekend pages.
+  the chosen report folder, leaving out empty pages and weekend pages that still only say "Weekend".
 - Backup: `work-journal.json` in a chosen folder, written when a day has passed (checked hourly) or on "Back up now";
   restore from it or another file, with one safety copy and Undo restore. A reminder shows until a folder is chosen.
 
