@@ -31,16 +31,18 @@ plus one read of the person's Claude usage limits with their existing Claude Cod
 | Status | What a terminal is doing: Starting, Idle, Working, NeedsInput, Done, Error, Timeout. |
 | Injector | Sending one message to several terminals at once. |
 | Trigger | A rule that sends a message when a terminal's context use reaches a percent. |
-| Samurai | Supervised autonomous runs: an orchestrator agent works through an epic and is handed off to a fresh successor when its context fills. |
-| Second Brain | The panel showing Samurai's audit stream, ops journal and managed files. |
 | Issue map | The blocked-by graph of a project's GitHub issues, level by level. |
 | Work Journal | One rich-text page per day, with AI suggestions of entries and a supervisor report. |
 | Suggestion | A proposed journal entry not yet accepted ("candidate" in the code). |
-| Entry card | (decided, §4.7) A journal entry shown as a card: bold time, project chip, source tag, one text box. |
-| Icon strip / panel | (decided, §4.4) The column of icons on the far left; each icon opens one panel. |
-| Scratch project | (decided, §4.10) A throwaway project folder Maestro creates for work that belongs to no real project. |
+| Entry card | (§4.7) A journal entry shown as a card: bold time, project chip, source tag, one text box. |
+| Icon strip / panel | (§4.4) The column of icons on the far left; each icon opens one panel. |
+| Scratch project | (§4.10) A throwaway project folder Maestro creates for work that belongs to no real project. |
 
 ## 3. Shipped today
+
+Sections 3 and 4 both describe what is built. Section 3 began as the product at the first draft and has been
+corrected since, but was not re-checked line by line; section 4 is what the planning map decided and is now built.
+Where the two differ on something section 4 covers, section 4 holds.
 
 ### 3.1 Projects, terminals and views
 
@@ -55,7 +57,7 @@ plus one read of the person's Claude usage limits with their existing Claude Cod
   full-height columns. Mod+Alt+Left/Right moves focus in every view; Alt+Shift+arrows swap the focused terminal with
   its neighbour. Terminals, project tabs, the zoom strip and the parked pills can be dragged.
 - The header shows a red "Context threshold reached" pill (an icon only with many terminals) and a blinking red frame
-  when a Claude terminal's context use reaches the alert percent (default 35 %, set in the sidebar's Settings tab).
+  when a Claude terminal's context use reaches the alert percent (default 35 %, set in Settings → Notifications).
 
 ### 3.2 Status, parking and attention
 
@@ -77,20 +79,15 @@ plus one read of the person's Claude usage limits with their existing Claude Cod
 
 - The Injector panel (Alt+4) sends one message (Ctrl+Enter) to every ticked running terminal across projects and
   reports which sends failed; the text stays when any send failed so it can be resent.
-- A trigger watches ticked terminals' context percent (1–100) and sends its message to all watched terminals or only
-  to the one that reached it; it fires once per terminal and re-arms when context drops below the percent. Triggers
-  keep working with the panel closed. The row shows watched terminals, message and last firing. **Triggers live in
-  memory only and are lost on restart** (changed by §4.3).
+- A trigger watches terminals' context percent (1–100) and sends its message to the terminal that reached it; it
+  fires once per terminal and re-arms when context drops below the percent. Triggers keep working with the panel
+  closed and are saved across restarts. The row shows watched terminals, message and last firing; §4.3 holds the
+  full rules.
 
-### 3.4 Samurai and Second Brain
+### 3.4 Samurai and Second Brain (removed)
 
-- Launch starts, schedules, recovers, resumes, abandons and cleans up Samurai epic runs, with a preflight check and
-  an editable workflow graph. A supervised terminal shows a `gen-N · state · context %` badge; parked Samurai tiles
-  beyond the newest three are disposed of. Some backend commands are written for manual testing and are not all
-  wired to the interface.
-- Second Brain shows the Samurai audit stream, the ops journal (add and delete entries), harvest reports and the
-  managed files (briefs, handoffs, run configs, review records, timers) in a read-only viewer; timers can be
-  cancelled or resumed. Samurai Launch and Second Brain can be hidden in Settings → Features.
+- Removed. Samurai launches, the Second Brain panel and the health checker are no longer part of Maestro; §4.14
+  says what went and what stayed.
 
 ### 3.5 Git panel, GitHub and the issue map
 
@@ -114,7 +111,7 @@ plus one read of the person's Claude usage limits with their existing Claude Cod
 
 ### 3.6 Infra: plugins, skills and MCP servers
 
-- Infra (sidebar tab) manages Claude plugins and skills, a plugin marketplace, context documents (`CLAUDE.md`) and
+- Infra (panel) manages Claude plugins and skills, a plugin marketplace, context documents (`CLAUDE.md`) and
   MCP servers per project by scope (Project `.mcp.json`, User and Local `~/.claude.json`, or Maestro custom).
 - **Boundary:** edits go to Claude Code's real configuration files; only the addressed entry changes, the first write
   of a run makes a `.maestro-backup` copy, and writes are atomic. What Maestro writes there is never widened without a
@@ -132,7 +129,7 @@ plus one read of the person's Claude usage limits with their existing Claude Cod
 - Notes (Mod+5): tabs of rich markdown notes, added, renamed, deleted and reordered by hand, saved across restarts;
   Tab and Shift+Tab indent only the bullet the cursor is on; markdown the editor cannot represent is protected from
   being overwritten.
-- History (sidebar tab): Claude conversations per project, grouped by checkout and worktree, ordered by latest
+- History (panel): Claude conversations per project, grouped by checkout and worktree, ordered by latest
   message, each with an AI name and summary (while History summaries are on) and last message time; search; resume
   in its own folder.
 - Workshop: a read-only weekly Claude Code `/insights` report with its run history and a manual run. Its AI
@@ -164,23 +161,26 @@ plus one read of the person's Claude usage limits with their existing Claude Cod
 
 ### 3.9 Window, settings and updates
 
-- Top bar: sidebar toggle, Tidy up, new terminal, eagle view, then buttons for the right-hand panels (Notes, Second
-  Brain, Launch, Work Journal, Workshop, Injector, Git; which ones show is chosen in Settings → Features), the GitHub
-  badge, and the window controls. Left sidebar tabs: History (Alt+1), Infra (Alt+2), Settings (Alt+3).
+- Top bar: Tidy up, the PRs pill, the PROJECTS pill (§4.6), new terminal and eagle view; the window controls sit at
+  the end of the project-tab row above it (macOS uses its own). Panels open from the icon strip on the far left
+  (§4.4), not from the top bar: History (Alt+1), Files, Git (Mod+2), Notes (Mod+5), Work Journal, Injector (Alt+4),
+  Workshop, Infra (Alt+2) and Settings (Alt+3). The Work Journal icon can be hidden in Settings → Features.
 - A usage bar at the bottom of the window shows the Claude account's usage limits, read from Anthropic's usage
   endpoint with the Claude Code sign-in already stored on the computer. It can be switched off in Settings → Privacy
   (on by default); switched off, it sends nothing and the bottom of the window shows a muted "Usage bar off" that
   opens Settings at Privacy.
-- Settings dialog: Appearance, Features, Notifications, Updates, Privacy, Terminal, AI command lines, Samurai, Work
-  Journal, Keyboard shortcuts, Changelog (read at build time from `docs/changelog/`).
+- Settings dialog: Appearance, Features, Notifications, Updates, Privacy, Terminal, AI command lines, Scratch
+  projects, Work Journal, Keyboard shortcuts, Changelog (read at build time from `docs/changelog/`).
 - Updates: every push to `main` builds a signed Windows `.msi` and macOS `.dmg` as a GitHub Release on
   `nachogl1/maestro`; the app checks, offers "Download and Install" (warning first when terminals are open), and can
   install on launch.
 
-## 4. Decided, not yet built
+## 4. Decided on the planning map, now built
 
-Each item is settled on the planning map; the linked ticket holds the full decision. UX prototypes for new screens
-are in `docs/ux/prototypes/` and are the layout to build.
+Each item was settled on the planning map after this document's first draft and has since been built; every
+sub-section was checked against the code on 2026-12-08. The linked ticket holds the full decision, and the UX
+prototypes in `docs/ux/prototypes/` are the layouts that were built. As of 2026-12-08, nothing decided is waiting
+to be built. The sub-section numbers stay as they are, because code comments cite them.
 
 ### 4.1 Parking and terminal tabs
 
@@ -215,8 +215,8 @@ are in `docs/ux/prototypes/` and are the layout to build.
 
 ### 4.4 Panels: the left icon strip
 
-- Every panel (History, Files, Git / Notes, Work Journal, Injector, Launch, Second Brain, Workshop / Infra,
-  Settings) gets its own icon in one strip on the far left; panels open beside it, several side by side in strip
+- Every panel (History, Files, Git / Notes, Work Journal, Injector, Workshop / Infra, Settings) gets its own
+  icon in one strip on the far left; panels open beside it, several side by side in strip
   order, each resizable from 240 to 640 px; terminals keep at least 520 px and a panel that does not fit does not
   open; open panels and widths are remembered; existing shortcuts keep opening the same panels. The sidebar tabs,
   the right-hand panel slot and the top-bar panel buttons go
@@ -234,7 +234,7 @@ are in `docs/ux/prototypes/` and are the layout to build.
 
 ### 4.6 PROJECTS pill
 
-- A PROJECTS pill beside the GitHub badge opens a list you step into: open projects, then every label of that
+- A PROJECTS pill beside the PRs pill opens a list you step into: open projects, then every label of that
   repository with its open-issue count, then that label's issues, which open on GitHub; back arrow and path; one lock
   button ("Blocked counted" / "Ready only", remembered, default counted) using the issue map's blocked rule; 15 seconds
   after Maestro starts, every open project tab's counts are fetched once in the background, and a tab opened later (or
@@ -303,9 +303,11 @@ are in `docs/ux/prototypes/` and are the layout to build.
 
 ### 4.9 Public page
 
-- The `website/` docs site is published on GitHub Pages from `main`, cut to Home, Installation, Features and
-  Troubleshooting and brought up to date; it holds the only install steps and the README links to it; every link
-  points to `nachogl1/maestro`; the footer carries the author credit the maintainer chose
+- The `website/` docs site is published on GitHub Pages from `main`, cut to Home, Installation, Features,
+  Troubleshooting and Privacy and brought up to date; it holds the only install steps and the README links to it;
+  every project link (source, releases, issues, licence) points to `nachogl1/maestro`; the only links to another GitHub
+  project or account are the footer's credit to the original project and its creator; the footer carries the
+  author credit the maintainer chose
   ([Maestro's public GitHub page](https://github.com/nachogl1/maestro/issues/484)).
 
 ### 4.10 Scratch projects
@@ -364,10 +366,10 @@ are in `docs/ux/prototypes/` and are the layout to build.
 
 - Samurai launches go completely: the Launch panel, Settings → Samurai, the supervised-terminal badge, schedules,
   recovery and hand-offs. The Second Brain panel (audit stream, ops journal, harvest, file list) and the health
-  checker go with it. Section 3.4 describes them until the removal is built.
+  checker go with it.
 - Parking, the context alert, the Injector and triggers and History resume stay. PR review stayed too, until the
-  PR actions menu was removed ([#692](https://github.com/nachogl1/maestro/issues/692)); the records and brief files
-  it left on disk are still swept after a fixed number of days.
+  PR actions menu was removed ([#692](https://github.com/nachogl1/maestro/issues/692)); the brief files it left on
+  disk are still swept after 14 days, and its record files are kept.
 - On the first start without Samurai a one-time cleanup deletes Samurai's own data files, the hand-over folders in
   projects, and run worktrees that are merged and clean. A worktree with unmerged or uncommitted work is kept and
   listed in one closeable notice.
@@ -399,7 +401,7 @@ are in `docs/ux/prototypes/` and are the layout to build.
 - Tauri desktop app: React 18 and TypeScript on Vite for the interface, Rust 1.89 for the backend, a bundled
   `maestro-mcp-server` sidecar.
 - Releases: signed installers on GitHub Releases of `nachogl1/maestro`, from `main`; self-update from those releases.
-  The public page (§4.9) adds GitHub Pages, built from `main`, once its story lands.
+  The public page (§4.9) is on GitHub Pages, built from `main`.
 - Data stays on the person's computer (app data folder); the Work Journal backup goes only to the folder they pick.
 - AI calls go through the person's own Claude CLI (`claude -p`) — suggestions, report, spelling fixer — never an
   API key stored by Maestro; the usage bar reuses the Claude Code sign-in and stores nothing of its own.
