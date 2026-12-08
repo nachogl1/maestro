@@ -1,0 +1,13 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 747,
+  "title": "Product document: correct seven statements that the app contradicts",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 758,
+  "merged_at": "2026-12-08T21:26:13Z",
+  "merge_commit": "a722a53748d39d3f6d131b5e861e23401fd5f061",
+  "seam": "docs/PRDs/PRD.md",
+  "story": "Seven statements in the product document said things the app does not do. The document now follows the app in all seven. Nothing in the app changed.",
+  "checks": [],
+  "no_qa_reason": "The story only changes the product document; nothing in the app changes."
+}

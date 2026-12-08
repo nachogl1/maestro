@@ -1,0 +1,31 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 747,
+  "title": "Product document: correct seven statements that the app contradicts",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-08T21:08:00Z",
+  "finished_at": "2026-12-08T21:26:13Z",
+  "outcome": "merged",
+  "pr": 758,
+  "summary": "Seven statements in docs/PRDs/PRD.md that the app contradicted now match the code; statement 5 (assignees in the Issues tab) departs from the issue's suggested wording because the search box filters by any assignee. Document only, no code change.",
+  "agents": [
+    { "name": "dev-747", "model": "opus", "tokens_total": 128099, "tokens_source": "tool" },
+    { "name": "review-747-r1", "model": "opus", "tokens_total": 124160, "tokens_source": "tool" },
+    { "name": "review-747-r2", "model": "opus", "tokens_total": 118702, "tokens_source": "tool" }
+  ],
+  "phases": { "qa_seconds": 0, "dev_seconds": 703, "review_seconds": 301, "ci_seconds": 0 },
+  "rounds": { "review": 2, "ci": 1 },
+  "friction": [
+    "The issue's own corrected wording for statement 5 was contradicted by the code (the Issues search box filters by any assignee), and the dev agent copied it without checking; it cost one review round"
+  ],
+  "lessons_learned": [],
+  "deferred": [
+    {
+      "severity": "medium",
+      "area": "docs/PRDs/PRD.md (section 4.2, Terminal header)",
+      "what": "Section 4.2 still says the context warning becomes a red icon after the name only when the header is narrow, while the corrected section 3.1 and TerminalHeader.tsx say it is always a small red icon; section 4 wins where the two differ, so a reader or a /reconcile run can take the old pill as product truth",
+      "why": "The story's acceptance criteria forbade changing any other line of the document",
+      "owner": "unowned — next harvest"
+    }
+  ]
+}
