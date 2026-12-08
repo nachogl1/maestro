@@ -349,7 +349,6 @@ pub fn run() {
         .manage(SessionManager::new())
         .manage(WorktreeManager::new())
         .manage(commands::system::SystemMetricsState::new())
-        .manage(commands::processes::ProcessScanState::new())
         .setup(setup::run_setup)
         .invoke_handler(tauri::generate_handler![
             // PTY commands (existing)
@@ -373,7 +372,6 @@ pub fn run() {
             commands::git::git_branches,
             commands::git::git_current_branch,
             commands::git::git_worktree_list,
-            commands::git::git_worktree_add,
             commands::git::git_worktree_remove,
             commands::git::git_worktrees_status,
             commands::git::git_discard_file,
@@ -445,14 +443,11 @@ pub fn run() {
             // Worktree commands
             commands::worktree::prepare_session_worktree,
             commands::worktree::cleanup_session_worktree,
-            commands::worktree::get_default_worktree_base_dir,
             commands::worktree::has_managed_worktree,
             // MCP commands
             commands::mcp::get_project_mcp_servers,
             commands::mcp::refresh_project_mcp_servers,
-            commands::mcp::get_session_mcp_servers,
             commands::mcp::set_session_mcp_servers,
-            commands::mcp::get_session_mcp_count,
             commands::mcp::save_project_mcp_defaults,
             commands::mcp::load_project_mcp_defaults,
             commands::mcp::add_mcp_project,
@@ -469,9 +464,7 @@ pub fn run() {
             // Plugin commands
             commands::plugin::get_project_plugins,
             commands::plugin::refresh_project_plugins,
-            commands::plugin::get_session_skills,
             commands::plugin::set_session_skills,
-            commands::plugin::get_session_plugins,
             commands::plugin::set_session_plugins,
             commands::plugin::get_session_skills_count,
             commands::plugin::get_session_plugins_count,
@@ -497,20 +490,12 @@ pub fn run() {
             commands::marketplace::get_installed_plugins,
             commands::marketplace::install_marketplace_plugin,
             commands::marketplace::uninstall_plugin,
-            commands::marketplace::is_marketplace_plugin_installed,
-            commands::marketplace::get_session_marketplace_config,
-            commands::marketplace::set_marketplace_plugin_enabled,
-            commands::marketplace::clear_session_marketplace_config,
             // ClaudeMd commands
-            commands::claudemd::check_claude_md,
-            commands::claudemd::read_claude_md,
-            commands::claudemd::write_claude_md,
             commands::claudemd::list_context_docs,
             commands::claudemd::read_context_doc,
             commands::claudemd::write_context_doc,
             // Font detection commands
             commands::fonts::get_available_fonts,
-            commands::fonts::check_font_available,
             // Usage tracking commands
             commands::usage::get_claude_usage,
             commands::usage::get_claude_account,
@@ -518,15 +503,10 @@ pub fn run() {
             commands::system::get_system_metrics,
             commands::permissions::check_full_disk_access,
             // Dev process / container visibility (Processes sidebar section)
-            commands::processes::list_dev_processes,
-            commands::processes::kill_process_tree,
-            commands::processes::list_docker_containers,
-            commands::processes::stop_docker_container,
             // GitHub commands
             commands::github::github_auth_status,
             commands::github::github_list_prs,
             commands::github::github_get_pr,
-            commands::github::github_pr_for_branch,
             commands::github::github_create_pr,
             commands::github::github_list_issues,
             commands::github::github_issue_links,

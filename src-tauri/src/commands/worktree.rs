@@ -343,15 +343,6 @@ pub(crate) async fn get_fallback_branch(git: &Git, avoid_branch: &str) -> Option
     None
 }
 
-/// Returns the default worktree base directory path.
-///
-/// This allows the frontend to display the default path when no custom
-/// override is configured for a project.
-#[tauri::command]
-pub async fn get_default_worktree_base_dir() -> Result<String, String> {
-    Ok(worktree_base_dir().to_string_lossy().to_string())
-}
-
 /// Returns true if at least one Maestro-managed worktree exists for the given project.
 /// Used by the frontend to enable/disable the "Current Worktree" launch option.
 ///

@@ -1971,7 +1971,6 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
           />
         </DraggablePane>
       );
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- Deps cover all render-affecting state
     },
     [
       slots,

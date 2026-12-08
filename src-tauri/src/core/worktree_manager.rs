@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
@@ -288,75 +287,6 @@ impl WorktreeManager {
             }
         }
         Ok(managed)
-    }
-
-    /// Prunes stale git worktree refs and removes orphaned directories.
-    ///
-    /// First runs `git worktree prune`, then scans the managed directory for
-    /// subdirectories that are no longer in git's worktree list. Orphaned
-    /// directories are deleted with `remove_dir_all`. No-ops gracefully if
-    /// the managed directory does not exist yet.
-    // Orphan cleanup is currently driven per-epic by `samurai_cleanup_epic`
-    // rather than by a global sweep.
-    #[allow(dead_code)]
-    pub async fn prune(&self, repo_path: &Path) -> Result<(), GitError> {
-        let git = Git::new(repo_path);
-        git.worktree_prune().await?;
-
-        // Scan the project's managed dir for orphaned branch worktrees.
-        // Pattern: <base>/<projectName>-<repo-hash>/<branch>
-        let name = project_name(repo_path);
-        let hash = &repo_hash(repo_path).await[..8];
-        let repo_dir = format!("{}-{}", name, hash);
-        let managed_dir = worktree_base_dir().join(&repo_dir);
-
-        let base_exists =
-            tokio::fs::try_exists(&managed_dir)
-                .await
-                .map_err(|e| GitError::SpawnError {
-                    source: e,
-                    command: format!("try_exists {:?}", managed_dir),
-                })?;
-        if !base_exists {
-            return Ok(());
-        }
-
-        let active_raw: Vec<String> = git
-            .worktree_list()
-            .await?
-            .iter()
-            .map(|wt| wt.path.clone())
-            .collect();
-
-        // Canonicalize active paths for reliable comparison; fall back to raw path
-        let mut active: HashSet<String> = HashSet::with_capacity(active_raw.len());
-        for raw in &active_raw {
-            let p = Path::new(raw);
-            let canonical = tokio::fs::canonicalize(p)
-                .await
-                .unwrap_or_else(|_| p.to_path_buf());
-            active.insert(canonical.to_string_lossy().to_string());
-        }
-
-        if let Ok(mut entries) = tokio::fs::read_dir(&managed_dir).await {
-            while let Ok(Some(entry)) = entries.next_entry().await {
-                let path = entry.path();
-                let canonical_entry = tokio::fs::canonicalize(&path)
-                    .await
-                    .unwrap_or_else(|_| path.clone());
-                let entry_key = canonical_entry.to_string_lossy().to_string();
-                let is_dir = tokio::fs::metadata(&path)
-                    .await
-                    .map(|m| m.is_dir())
-                    .unwrap_or(false);
-                if !active.contains(&entry_key) && is_dir {
-                    log::info!("Removing orphaned worktree dir: {}", path.display());
-                    let _ = tokio::fs::remove_dir_all(&path).await;
-                }
-            }
-        }
-
-        Ok(())
     }
 }
 

@@ -15,7 +15,7 @@ const GIT_PANEL_TITLES: Record<GitPanelTab, string> = {
 };
 
 /** What the Git panel shows; App owns this state so shortcuts and badges can drive it. */
-export type GitPanelProps = Omit<Parameters<typeof GitGraphPanel>[0], "open" | "onClose">;
+export type GitPanelProps = Omit<Parameters<typeof GitGraphPanel>[0], "open">;
 
 /** The Git panel's header details: repository, tab title, commit count and refresh. */
 export function GitPanelHeaderExtra({
@@ -71,5 +71,5 @@ export function GitPanelHeaderExtra({
 
 /** The Git panel's body: the git graph panel, with its eagle-view carousel. */
 export function GitPanelBody({ open, ...props }: GitPanelProps & { open: boolean }) {
-  return <GitGraphPanel {...props} open={open} onClose={() => {}} />;
+  return <GitGraphPanel {...props} open={open} />;
 }

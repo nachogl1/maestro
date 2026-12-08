@@ -184,17 +184,6 @@ pub struct InstalledPlugin {
     pub is_enabled: bool,
 }
 
-/// Session-specific marketplace plugin configuration.
-///
-/// Tracks which marketplace plugins are enabled for a specific session.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct SessionMarketplaceConfig {
-    /// IDs of enabled installed plugins.
-    pub enabled_plugins: Vec<String>,
-    /// IDs of explicitly disabled plugins (overrides defaults).
-    pub disabled_plugins: Vec<String>,
-}
-
 /// Raw structure of a marketplace.json catalog file.
 // Deserialization target: every field mirrors the published catalog schema,
 // including the ones no caller reads yet. Dropping them would make the struct

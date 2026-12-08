@@ -123,14 +123,6 @@ export type ClaudeEvent =
       timestamp: string;
     }
   | {
-      event_type: "StatusUpdate";
-      session_id: number;
-      state: string;
-      message: string;
-      needs_input_prompt: string | null;
-      timestamp: string;
-    }
-  | {
       event_type: "TokenUsageUpdate";
       session_id: number;
       input_tokens: number;

@@ -60,22 +60,6 @@ pub async fn git_worktree_list(repo_path: String) -> Result<Vec<WorktreeInfo>, G
     git.worktree_list().await
 }
 
-/// Exposes `Git::worktree_add` to the frontend.
-/// Creates a new worktree at `path`, optionally on a new branch from `checkout_ref`.
-#[tauri::command]
-pub async fn git_worktree_add(
-    repo_path: String,
-    path: String,
-    new_branch: Option<String>,
-    checkout_ref: Option<String>,
-) -> Result<WorktreeInfo, GitError> {
-    validate_repo_path(&repo_path)?;
-    let git = Git::new(&repo_path);
-    let wt_path = PathBuf::from(&path);
-    git.worktree_add(&wt_path, new_branch.as_deref(), checkout_ref.as_deref())
-        .await
-}
-
 /// Exposes `Git::worktree_remove` to the frontend.
 /// Removes a worktree directory; `force` bypasses uncommitted-changes checks.
 #[tauri::command]
