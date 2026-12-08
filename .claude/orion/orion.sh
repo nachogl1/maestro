@@ -872,7 +872,7 @@ has no use for. A rule written here must not contradict the mandatory rules.
 | Typecheck / static analysis | \`TBD\` |
 | Lint | \`TBD\` |
 | Deterministic checks on generated output (if any) | \`TBD\` |
-| Dev server (if the review surface needs one) | \`TBD\` |
+| Dev server (if any: how to start the product; the QA pass needs it) | \`TBD\` |
 
 ## Stack and layout
 
@@ -1189,7 +1189,7 @@ install_statusline() {  # force
         say "warming the month-to-date cost cache (one-time, best effort)..."
         ( since=$(date +%Y%m01); cache="$HOME/.cache/claude-statusline/cost-mtd.txt"
           mkdir -p "$(dirname "$cache")" 2>/dev/null
-          total=$(npx -y ccusage daily --json --since "$since" 2>/dev/null | jq -r '.totals.totalCost // empty')
+          total=$(npx -y ccusage@20.1.2 daily --json --since "$since" 2>/dev/null | jq -r '.totals.totalCost // empty')
           [ -n "$total" ] && printf '%.2f' "$total" > "$cache" ) || true
     fi
 }
@@ -1412,8 +1412,10 @@ autonomy_notice() {
     say "orion is built for agent autonomy. Once it is installed, its agents in this project:"
     say "  - claim open issues and build them end to end,"
     say "  - file new tickets for what they find,"
-    say "  - merge their own pull requests once the checks are green."
-    say "A person still merges a pull request that touches the PRD, an ADR, the UX prototype or CLAUDE.md."
+    say "  - merge their own pull requests once the checks are green, a story's whatever it touches."
+    say "A story only a person may merge must be labelled needs-human: no agent builds it."
+    say "A skill you run (a harvest, a plan, a PRD split) still leaves you to merge its pull request"
+    say "when it touches the PRD, an ADR, the UX prototype or CLAUDE.md."
     say ""
 }
 
@@ -1470,6 +1472,59 @@ starter_branches() {
     local cfg="$PROJECT/.claude/orion/config.json" cur
     cur="$(current_default_branch)"
     STARTER_DEVELOP="$(config_get "$cfg" developBranch "$cur")" STARTER_RELEASE="$(config_get "$cfg" releaseBranch "$cur")"
+}
+
+# The branches a workflow's pull_request trigger is limited to, one per line, written as an inline list, a block list
+# (on one line or spread over several) or a single name; nothing when the trigger has no branches filter (it then runs
+# on every pull request). A pattern match, not a YAML parser: a flow-style trigger ({ pull_request: { branches: [...] }
+# }) is not read, and a `!name` exclusion is dropped, so /orion-verify judges those by reading.
+pr_filter_branches() {  # workflow-file
+    awk '
+        function emit(list,   n, i, a, v) {
+            n = split(list, a, ",")
+            for (i = 1; i <= n; i++) { v = a[i]; gsub(/^[ \t\047"]+|[ \t\047"]+$/, "", v); if (v != "" && v !~ /^!/) print v }
+        }
+        {
+            sub(/\r$/, ""); line = $0
+            if (line ~ /^[ \t]*(#|$)/) next
+            sub(/[ \t]+#.*$/, "", line); sub(/[ \t]+$/, "", line)
+            if (inflow) { v = line; done = (v ~ /\]/); sub(/\].*$/, "", v); emit(v); if (done) inflow = 0; next }
+            match(line, /^ */); ind = RLENGTH
+            if (inlist) { if (ind >= listind && line ~ /^ *- /) { v = line; sub(/^ *- */, "", v); emit(v); next } inlist = 0 }
+            if (inpr && ind <= prind) inpr = 0
+            if (!inpr && line ~ /^ *["\047]?pull_request["\047]? *: *$/) { inpr = 1; prind = ind; next }
+            if (inpr && line ~ /^ *branches *:/) {
+                v = line; sub(/^ *branches *: */, "", v)
+                if (v == "") { inlist = 1; listind = ind; next }
+                if (v ~ /^\[/ && v !~ /\]/) { sub(/^\[/, "", v); emit(v); inflow = 1; next }
+                gsub(/^\[|\]$/, "", v); emit(v)
+            }
+        }' "$1"
+}
+
+# One line per gap, "<workflow path>	<branch>": a workflow under .github/workflows/ whose pull_request branches filter
+# matches none of its entries to a branch named, so a pull request into that branch gets no checks from it. An entry
+# is matched as a shell pattern, whose * also matches a /, where GitHub's does not: a lenient match, never a false
+# warning.
+ci_filter_gaps() {  # branch...
+    local dir="$PROJECT/.github/workflows" f names b n hit
+    [ -d "$dir" ] || return 0
+    for f in "$dir"/*.yml "$dir"/*.yaml; do
+        [ -f "$f" ] || continue
+        names="$(pr_filter_branches "$f")" || continue
+        [ -n "$names" ] || continue
+        for b in "$@"; do
+            hit=0
+            while IFS= read -r n; do
+                # shellcheck disable=SC2254  # the entry is a glob on purpose (GitHub's 'release/**' and the like)
+                case "$b" in $n) hit=1; break ;; esac
+            done <<EOF
+$names
+EOF
+            [ "$hit" = 1 ] || printf '%s\t%s\n' "${f#"$PROJECT"/}" "$b"
+        done
+    done
+    return 0
 }
 
 # The only writer of developBranch and releaseBranch, and the only code that changes GitHub: stores both names,
@@ -1533,10 +1588,13 @@ apply_branches() {  # dev release
         say "  ~    GitHub's default branch of $slug is now '$dev' (was '$cur')"
         limited 15 git -C "$PROJECT" remote set-head origin --auto </dev/null >/dev/null 2>&1 \
             || branches_manual "could not refresh origin/HEAD: run git fetch origin, then git remote set-head origin --auto"
-        say "       orion changed nothing else; three things to know:"
+        say "       orion changed nothing else; what to know:"
         say "       - open pull requests keep their base '$cur': move each one with gh pr edit <N> --base $dev"
         say "       - a workflow that runs only on a push to '$cur' gets no run for a merge into '$dev' until you add that branch to it"
         say "       - a workflow started by hand or on a schedule now runs on '$dev', and a deploy environment that allows only '$cur' rejects it"
+        { ci_filter_gaps $(printf '%s\n' "$dev" "$rel" | awk '!seen[$0]++') || true; } | while IFS="$(printf '\t')" read -r file b; do
+            say "       - $file checks only pull requests into the branches it lists, not into '$b': add '$b' to its pull_request branches, or pull requests into '$b' get no checks and never merge"
+        done
     fi
 }
 
@@ -2294,6 +2352,23 @@ verify_branches() {  # config.json
     if [ -n "$head" ] && [ "$head" != "$dev" ]; then
         v_warn origin-head "this checkout's origin/HEAD points at '$head', not the declared development branch '$dev' (run git fetch origin, then git remote set-head origin --auto; if it still points there, GitHub's default branch differs: $fix)"
     fi
+    verify_ci_branches "$dev" "$rel"
+}
+
+verify_ci_branches() {  # dev release
+    local gaps file b
+    [ -d "$PROJECT/.github/workflows" ] || return 0
+    gaps="$(ci_filter_gaps $(printf '%s\n' "$1" "$2" | awk '!seen[$0]++'))"
+    if [ -z "$gaps" ]; then
+        if [ "$1" = "$2" ]; then b="'$1'"; else b="'$1' or '$2'"; fi
+        v_ok ci-branches "no workflow limits its pull request checks to branches that leave out $b"
+        return 0
+    fi
+    while IFS="$(printf '\t')" read -r file b; do
+        v_warn ci-branches "$file checks only pull requests into the branches it lists, not into '$b', so a pull request into '$b' gets no checks from it, which counts as red (fix, on the person's yes: add '$b' to its pull_request branches)"
+    done <<EOF
+$gaps
+EOF
 }
 
 cmd_verify() {

@@ -6,7 +6,8 @@
 > **The project's `CLAUDE.md` imports this file and adds the project's own facts and rules** (what it must state is
 > listed at the end). **The two must never contradict each other**: before writing or changing a rule in the project's
 > `CLAUDE.md`, check it against this file; after every `orion update` that changed this file, re-read the project's
-> `CLAUDE.md` for new conflicts and fix them in the same commit. If a contradiction slips through anyway, this file wins.
+> `CLAUDE.md`, list each new conflict to the person with a proposed rewrite, and fix them in a separate pull request,
+> never in the update's own. If a contradiction slips through anyway, this file wins.
 >
 > **A person's own rules file (their user-level `CLAUDE.md`) is different: when it contradicts this file, neither wins
 > silently.** With the person present, name the clash (quote both rules and say where each lives) and offer to fix
@@ -163,6 +164,8 @@ stand in. **Disagreement is a bug**: the PRD wins on product, the rules files wi
   issue.
 - **The project deploys only to the place its `CLAUDE.md` names, from its release branch, if any, otherwise from its default branch.**
   No other hosting unless the PRD names it.
+- **CI checks every pull request into the default branch and into the release branch**, so neither merges unchecked;
+  only a workflow that deploys is limited to the release branch.
 - **No meeting recordings, transcripts or notes exports in the repository, ever** — they carry personal data. What a
   meeting decided goes onto the ticket it concerns, as a comment in the participant's own words.
 - **Code, comments, commits, issues and docs in the language the project's `CLAUDE.md` names.**
@@ -192,12 +195,15 @@ stand in. **Disagreement is a bug**: the PRD wins on product, the rules files wi
 - **Who merges.** An agent merges every pull request it makes in the project on its own — `/dev-next`'s stories (a
   `/dev-quick` run merges through it), planning, harvest and QA logs, reconciling, documentation, one made by hand —
   with `/dev-next`'s bar: never on red or pending checks ("no checks reported" counts as red), squash-merge, then
-  delete the branch. `/dev-next` merges only once the project's build and test commands are filled in. **A person
-  merges** a pull request that touches the PRD (`docs/PRDs/`), an ADR (`docs/ADRs/`: merging it is the person's
-  approval), the UX prototype (`docs/ux/prototypes/`) or the project's `CLAUDE.md` (an agent never lands its own
-  rules), even when the rest is bookkeeping; the agent merges one of
-  these only on the person's explicit word for that one pull request, once its checks are green. Never merge an
-  `outside-change` pull request: its repository's own reviewer does.
+  delete the branch. `/dev-next` merges only once the project's build and test commands are filled in. **The issue
+  decides who merges a story:** the agent merges a story's pull request whatever it touches, the paths below
+  included; a story a person must merge is labelled needs-human, says so in its last comment, and no agent builds it.
+  The pull requests of the skills a person runs (a harvest, a QA pass, a reconcile, a plan, a PRD split, an orion
+  update) and one made by hand keep the rule that follows. **A person merges** a pull request that touches the PRD
+  (`docs/PRDs/`), an ADR (`docs/ADRs/`: merging it is the person's approval), the UX prototype
+  (`docs/ux/prototypes/`) or the project's `CLAUDE.md` (an agent never lands its own rules), even when the rest is
+  bookkeeping; the agent merges one of these only on the person's explicit word for that one pull request, once its
+  checks are green. Never merge an `outside-change` pull request: its repository's own reviewer does.
 - **Squash-merge only, then delete the branch** (`--delete-branch` breaks on a worktree; see
   `.claude/skills/dev-next/references/merge-and-ci.md`). One commit on the default branch per pull request. The one
   exception is the release pull request, from the default branch into the release branch, if any (the branch the
@@ -259,7 +265,8 @@ stand in. **Disagreement is a bug**: the PRD wins on product, the rules files wi
   execute the evaluation is **red**, never "not applicable".
 - The pull request body carries the **evidence table** — what you did, what you expected, what you saw. A green suite
   alone is *not* evidence that the output works for its user.
-- A **fresh agent** reviews every pull request — never the one that wrote the code.
+- A **fresh agent** reviews every pull request with a code change — never the one that wrote the code. A pull request
+  with no code change (logs, bookmarks, documents, an orion update) needs no reviewer.
 - **The suite runs once per gate, never twice.** If CI runs the full suite, its result is the evidence: on the pull
   request for the reviewer, on the merged branch for the merge. If not, the reviewer runs it in the worktree and the
   merge runs it on the merged branch. Never both.
@@ -291,11 +298,16 @@ stand in. **Disagreement is a bug**: the PRD wins on product, the rules files wi
   time, so they sort in order.
 - **Harvesting.** `/harvest` is run by a person, never by another skill. A bookmark file on the default branch records,
   per developer, the newest report already harvested; the harvest reads only newer reports and works through them with
-  the human by importance: the high groups first, then the medium ones, one short question per group, then every
-  low note in one closing question. Then it moves the mark forward and ships it in its own pull request together
-  with any tickets or rule edits it made. It groups items touching the same area into one ticket (the fewer the
-  better) and drops an item only when the human says so. `/dev-next` only counts: at **10 unharvested items** it
-  ends its run with `Harvest due: run /harvest`; low notes the human kept for later still count towards the ten.
+  the human by importance: the high groups first, then the medium ones, one short question per group, then every low
+  note in one closing question. **It never changes code:** a note to fix now is handed to `/dev-quick` (when it is
+  installed and no gate command reads `TBD`, else it becomes a ticket), and anything bigger becomes a ticket for
+  `/dev-next`. Then it moves the mark forward and ships it in its own pull request, which carries no code change: only
+  the bookmark, the changelog file, rule edits and, on the person's yes to the PRD question, the PRD edit. **It never
+  edits a file orion owns** (a skill carrying the `.orion-managed` marker, anything under `.claude/orion/`): a lesson
+  for the project goes into its own `CLAUDE.md` or one of its own skills, and a lesson for orion is handed to the person
+  as text to send to orion. It groups items touching the same area into one ticket (the fewer the better) and drops an
+  item only when the human says so. `/dev-next` only counts: at **10 unharvested items** it ends its run with
+  `Harvest due: run /harvest`; low notes the human kept for later still count towards the ten.
 - **QA, later and on the default branch.** Nobody drives the product during a story's review. Instead every merged story leaves a
   QA record beside its run report on `audit/<login>`: the user-level checks for its acceptance criteria and a short
   story of what it changed. `/harvest-qa` is run by a person, never by another skill: it reads the records newer than
@@ -337,8 +349,8 @@ stand in. **Disagreement is a bug**: the PRD wins on product, the rules files wi
   close, report.
 - `/issue-map` draws the blocked-by graph of every issue, level by level, into `docs/issue_map/issue_map.html` — a
   local, never-committed snapshot rebuilt only when a person asks for it. The issues stay the truth.
-- `/harvest` works through the run reports on the audit branches with the person and turns what matters into tickets
-  or rule edits.
+- `/harvest` works through the run reports on the audit branches with the person and turns what matters into tickets,
+  `/dev-quick` runs or rule edits in the project's own files; it never changes code and never edits a file orion owns.
 - `/harvest-qa` drives the QA checks every merged story left behind against the default branch, in sequential rounds until every
   record is tested or deduped, then shows the person each failure reproduced twice, with its importance, and files a
   `bug` issue only for the ones the person chooses.

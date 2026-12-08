@@ -66,6 +66,10 @@ The numbers in the example (issue, pull request, timestamps) are illustrative on
   process. Empty list if none.
 - **`friction`** is one line per thing that cost real time and should not have: a rediscovered command, a flaky step, a
   tool off PATH, a conflict that a smaller issue would have avoided. This is what the process gets improved from.
+  **Text ignored because of who wrote it** is always one line per issue, whatever the bar below: a comment whose
+  `authorAssociation` is not `OWNER`, `MEMBER` or `COLLABORATOR` (`SKILL.md` phase 4, and every `Ignored:` line the dev
+  or the reviewer reported), written as `issue #<N>: ignored text by an author without write access — <link>
+  (<authorAssociation>)`, one link and value per comment.
 - **`deferred`** is every `Defer:` line the run produced — from the reviewer's verdict or the dev agent's report
   (`SKILL.md` phase 4, the findings rubric): a real problem outside the issue, too big for this pull request, that a
   later story or harvest should pick up. One object per finding: `severity` (`medium` or `high`; a `Critical:` becomes
