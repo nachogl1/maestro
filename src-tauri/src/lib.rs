@@ -502,7 +502,6 @@ pub fn run() {
             // System metrics
             commands::system::get_system_metrics,
             commands::permissions::check_full_disk_access,
-            // Dev process / container visibility (Processes sidebar section)
             // GitHub commands
             commands::github::github_auth_status,
             commands::github::github_list_prs,
