@@ -37,9 +37,8 @@ async fn repo_hash(repo_path: &Path) -> String {
 /// Extracts the project name from a repo path (last path component, lowercased).
 /// Falls back to "project" if the path has no file name component.
 ///
-/// `pub(crate)` — also reused by `commands::samurai::epic_branch` (the
-/// Samurai launch branch is `<project>-<epic_slug>`) so the two derivations
-/// of "this repo's name" never drift apart.
+/// `pub(crate)` — kept from when the removed Samurai feature reused it for
+/// its launch branch name; today only this module calls it.
 pub(crate) fn project_name(repo_path: &Path) -> String {
     repo_path
         .file_name()
@@ -148,8 +147,9 @@ impl WorktreeManager {
     /// before creating (returns `BranchAlreadyCheckedOut` if so). Parent
     /// directories are created automatically. The worktree checks out the
     /// existing branch -- no new branch is created.
-    // Thin wrapper over `create_with_base`, which every caller uses so it can
-    // pass the samurai worktree base explicitly.
+    // Test-only thin wrapper over `create_with_base`, which the production
+    // caller (`commands/worktree.rs`) uses so it can pass a base directory and
+    // `force` explicitly.
     #[cfg(test)]
     pub async fn create(&self, branch: &str, repo_path: &Path) -> Result<PathBuf, GitError> {
         self.create_with_base(branch, repo_path, None, false).await

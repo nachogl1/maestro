@@ -6,10 +6,10 @@
  * Used to color-code every terminal that belongs to a project: its cell border,
  * its label in the tab strips and the parked shelf.
  *
- * The whole hue circle is available, red included. Status is no longer carried
- * by color alone — the three-dot ThinkingIndicator (blue = working, red =
- * needs your input) is what reports what a terminal is doing — so reserving red
- * for status would cost a tenth of the palette for nothing.
+ * The whole hue circle is available, red included. Status is not carried by
+ * the project color — the header's underline and the session status dots
+ * report what a terminal is doing — so reserving red for status would cost a
+ * tenth of the palette for nothing.
  */
 
 /**

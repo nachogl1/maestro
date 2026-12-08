@@ -44,8 +44,8 @@ export function usePendingLaunch({
   setFocusedSlotId,
   setError,
 }: UsePendingLaunchOptions): void {
-  // ── History-tab / crash-recovery launches ────────────
-  // The sidebar History tab (like crash recovery)
+  // ── History-panel / crash-recovery launches ──────────
+  // The History panel (like crash recovery)
   // queues a pre-configured launch (resume id and/or worktree dir) in
   // usePendingLaunchStore because this grid may not even be mounted when
   // the request lands. Consume it here: configure a slot, then let the

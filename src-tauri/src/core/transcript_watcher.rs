@@ -907,11 +907,12 @@ mod tests {
         );
     }
 
-    /// The live-activity popover (issue #94) is fed by the ToolUseStarted and
-    /// AssistantMessage events of a session's own transcript: the watcher must
-    /// put both on the bus for the top-level file — with the parser's bounded,
-    /// multibyte-safe input summary — and keep them off it when the same line
-    /// is read out of a subagent's transcript, whose internals stay private.
+    /// The terminal's activity feed and its header context line read the
+    /// ToolUseStarted events of a session's own transcript. The watcher must
+    /// put those and AssistantMessage on the bus for the top-level file — with
+    /// the parser's bounded, multibyte-safe input summary — and keep them off
+    /// it when the same line is read out of a subagent's transcript, whose
+    /// internals stay private.
     #[test]
     fn test_live_activity_events_surface_for_top_level_only() {
         // 150 two-byte chars: over the parser's 120-char Bash summary bound,
@@ -968,7 +969,7 @@ mod tests {
         }
 
         // The same line read out of a subagent transcript: internals stay off
-        // the bus — the popover's live summary is top-level only.
+        // the bus — the terminal's live activity is top-level only.
         let mut sub_file = NamedTempFile::new().expect("create temp file");
         writeln!(sub_file, "{line}").unwrap();
         sub_file.flush().unwrap();

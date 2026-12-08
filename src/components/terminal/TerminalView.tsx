@@ -64,7 +64,8 @@ interface TerminalViewProps {
   projectColor?: string;
   /** Reserve header space for the pane's drag handle overlay. */
   hasMoveHandle?: boolean;
-  /** Whether header tooltips advertise keyboard shortcuts (off in eagle view). */
+  /** Whether header tooltips advertise keyboard shortcuts (off for a pinned terminal shown
+   *  over another project). */
   showShortcutHints?: boolean;
 }
 
@@ -403,8 +404,8 @@ export const TerminalView = memo(function TerminalView({
       data-particle-session-id={sessionId}
       // The border is always the project's color, in every view — that is what
       // it means. Status is not carried by the border any more: the status
-      // classes still supply the colored glow, and the three-dot indicator in
-      // the header says whether the terminal is working or waiting on you.
+      // classes still supply the colored glow, and the header's status-colored
+      // underline says whether the terminal is working or waiting on you.
       // (Previously this was eagle-only and stepped aside for needs-input and
       // error, so the same terminal changed identity depending on its state.)
       // The one exception is the context alert: a blinking red frame that

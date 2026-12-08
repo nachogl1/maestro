@@ -890,8 +890,8 @@ impl Git {
 
     /// Detaches HEAD at the current commit.
     ///
-    /// Used when we need to free up a branch for worktree creation
-    /// but have no other branch to switch to.
+    /// Test-only: the tests use it to put a repository in a detached-HEAD
+    /// state.
     #[cfg(test)]
     pub async fn detach_head(&self) -> Result<(), GitError> {
         self.run(&["checkout", "--detach"]).await?;

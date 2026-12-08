@@ -164,17 +164,18 @@ export const MultiProjectView = forwardRef<MultiProjectViewHandle, MultiProjectV
     });
 
     // Pending (unlaunched) slot count per tab, kept in sync from each grid's
-    // onSessionCountChange. A visible pre-launch tile needs a grid column same
-    // as a launched session, so eagleTileCount below adds this to
+    // onSessionCountChange. A visible pre-launch tile counts the same as a
+    // launched session, so eagleTileCount below adds this to
     // liveSessionCount. Stale tabs aren't deleted here — eagleTileCount only
     // sums over the current `tabs`, so a closed project's leftover entry is
     // simply never counted.
     const [pendingCounts, setPendingCounts] = useState<Map<string, number>>(new Map());
 
-    // Live session count drives the eagle grid's column count. Gated on
-    // eagleView so session launches/kills don't re-render every project's grid
-    // while the eagle grid isn't even showing. Parked tiles are display:none,
-    // so they must not reserve grid columns.
+    // Live session count feeds eagleTileCount (the empty-grid message and
+    // whether tiles get a reorder handle; the grid itself is a fixed
+    // EAGLE_UNITS square). Gated on eagleView so session launches/kills don't
+    // re-render every project's grid while the eagle grid isn't even showing.
+    // Parked tiles are display:none, so they are not counted.
     const liveSessionCount = useSessionStore((s) =>
       eagleView ? s.sessions.filter((x) => !s.parkedSessionIds.includes(x.id)).length : 0,
     );
@@ -779,8 +780,8 @@ export const MultiProjectView = forwardRef<MultiProjectViewHandle, MultiProjectV
           color-coded by project. position:absolute (resolving to App's <main>,
           the nearest positioned ancestor — this grid container is static) lifts
           it out of the grid flow and above the zoomed pane (z-40); the pane
-          leaves top-8 for it. Staying inside <main> keeps the sidebar and git
-          panel usable while zoomed, same as the per-project zoom. */}
+          leaves top-8 for it. Staying inside <main> keeps the left panels
+          usable while zoomed, same as the per-project zoom. */}
           {eagleView &&
             eagleZoomed &&
             (() => {
@@ -1055,7 +1056,7 @@ function EagleZoomTab({
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
-    // The active tab is a solid fill of the project colour with bright bold
+    // The active tab is a 35% tint of the project colour with bright bold
     // text and a matching outline, so the focused terminal is found at a
     // glance rather than by reading the names. Skipped (inline styles would
     // win over the class) while the yellow flag or the red context alert

@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-/** A context doc/config file surfaced in the sidebar. */
+/** A context doc/config file surfaced in the Infra panel. */
 export type ContextDocTier = "user" | "project";
 export type ContextDocKind = "claude" | "agents" | "readme" | "gitignore" | "settings" | "mcp";
 

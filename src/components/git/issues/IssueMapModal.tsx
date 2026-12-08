@@ -54,7 +54,7 @@ import { type RepoAssignee, useIssueMap } from "./useIssueMap";
 
 interface IssueMapModalProps {
   repoPath: string;
-  /** The sidebar's search query, so quick chips like `assignee:@me` still apply. */
+  /** The Git panel's issue search query, so quick chips like `assignee:@me` still apply. */
   search: string;
   onSelectIssue: (issueNumber: number) => void;
   onClose: () => void;
@@ -105,7 +105,7 @@ const CHIP_FILL = "rgb(var(--maestro-card))";
 const CHIP_STROKE = "rgb(var(--maestro-border))";
 const BAND_FILLS = ["rgb(var(--maestro-card) / 0.45)", "rgb(var(--maestro-card))"];
 
-/** Zoom limits and steps, same as the morph map. */
+/** Zoom limits and steps, same as the saved HTML map (issueMapHtml). */
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 3;
 const ZOOM_STEP = 1.25;
@@ -370,7 +370,8 @@ export function IssueMapModal({
   const focusNode = focusId !== null ? byNumber.get(focusId) : undefined;
 
   /* ── Zoom and drag ── */
-  // Fit the map's width (capped at 100%) and pin it to the top, like morph.
+  // Fit the map's width (capped at 100%) and pin it to the top, like the saved
+  // HTML map.
   // Returns false when the canvas has no size yet, so nothing was fitted.
   const fitMap = useCallback(
     (all: boolean): boolean => {
@@ -695,7 +696,7 @@ export function IssueMapModal({
             let opacity = 1;
             if (focus) opacity = hl ? 1 : 0.12;
             return (
-              // biome-ignore lint/a11y/noStaticElementInteractions: SVG issue box; keyboard users get the sidebar list
+              // biome-ignore lint/a11y/noStaticElementInteractions: SVG issue box; keyboard users get the Git panel's issue list
               <g
                 key={node.number}
                 data-issue-box

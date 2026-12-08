@@ -69,11 +69,6 @@ fn undo_quit() {
     crate::core::work_journal_run::reopen_runs();
 }
 
-/// Entry point for the Tauri application.
-///
-/// Registers plugins (store, dialog), injects shared state (ProcessManager,
-/// SessionManager, WorktreeManager), verifies git availability at startup
-/// (non-fatal -- logs an error but does not abort), and mounts all IPC
 /// The log level the file/stdout logger runs at. `RUST_LOG` still overrides
 /// it, as it did under `env_logger`, but only as a bare level name (`debug`,
 /// `trace`, …) — the per-module filter syntax is not carried over, since
@@ -85,7 +80,13 @@ fn log_level_from_env() -> log::LevelFilter {
         .unwrap_or(log::LevelFilter::Info)
 }
 
-/// command handlers for the terminal, git, and session subsystems.
+/// Entry point for the Tauri application.
+///
+/// Registers plugins (logging, single-instance, store, dialog, updater and
+/// more), injects shared state (ProcessManager, SessionManager,
+/// WorktreeManager and the other managers), and mounts all IPC command
+/// handlers. It deliberately does not check git availability at startup (see
+/// the note after this function).
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Windows: an MSI-updater relaunch also hands the app RedirectionGuard,
@@ -125,11 +126,11 @@ pub fn run() {
                 ))
                 .level(log_level_from_env())
                 .max_file_size(10 * 1024 * 1024)
-                // Three files of history: long enough to cover an overnight
-                // autonomous run, bounded enough to never need a sweep.
+                // Three files of history: long enough to cover a long working
+                // session, bounded enough to never need a sweep.
                 .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(3))
-                // Timestamps must line up with what the user sees in the
-                // audit panel and in their own terminal.
+                // Timestamps must line up with what the user sees in their
+                // own terminal.
                 .timezone_strategy(tauri_plugin_log::TimezoneStrategy::UseLocal)
                 .build(),
         )

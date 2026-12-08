@@ -1,6 +1,7 @@
 //! The body of the Tauri `.setup` hook, split by subsystem. The phases run
 //! in the same order the single closure used to: event bus → terminal/status
-//! server → PR review records → GitHub watchdog → CLI path capture.
+//! server → PR review records → Samurai legacy clean-up → GitHub watchdog →
+//! CLI path capture.
 
 mod events;
 pub(crate) mod navigation_guard;

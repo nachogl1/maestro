@@ -85,7 +85,7 @@ export function updateRatio(tree: TreeNode, nodeId: string, ratio: number): Tree
 
 /**
  * Collect all slot IDs in depth-first order (left-to-right, top-to-bottom).
- * This defines the Cmd+1-9 ordering.
+ * This defines the focus-cycling order.
  */
 export function collectSlotIds(tree: TreeNode): string[] {
   if (tree.type === "leaf") return [tree.slotId];

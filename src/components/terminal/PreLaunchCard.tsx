@@ -33,7 +33,6 @@ import { type ClaudeSessionInfo, deleteClaudeSession, listClaudeSessions } from 
 import type { AiMode } from "@/stores/useSessionStore";
 import type { RepositoryInfo, WorkspaceType } from "@/stores/useWorkspaceStore";
 
-/** Pre-launch session slot configuration. */
 /** Controls how a session's working directory is resolved at launch. */
 export type WorktreeMode = "auto" | "project" | "new";
 
@@ -44,11 +43,12 @@ const WORKTREE_MODE_OPTIONS: { mode: WorktreeMode; label: string }[] = [
   { mode: "auto", label: "Current Worktree" },
 ];
 
+/** Pre-launch session slot configuration. */
 export interface SessionSlot {
   id: string;
   mode: AiMode;
   branch: string | null;
-  /** Custom display name shown in the terminal header instead of the default `{provider} #{id}`. */
+  /** Custom display name shown in the terminal header instead of the default "Terminal N". */
   customName: string;
   /** How the working directory is resolved: auto-detect/reuse, project path, or new worktree. */
   worktreeMode: WorktreeMode;

@@ -11,7 +11,7 @@
 //! old briefs, and by `legacy_cleanup` to clear the records themselves.
 //!
 //! **Layout:** one file per review terminal at
-//! `<app data>/runs/<PR_RUNS_DIR>/<owner>-<repo>-<number>-<session>.json`.
+//! `<app data>/runs/<PR_RUNS_DIR>/<owner>-<repo>-<number>-<launch>-<session>.json`.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -571,7 +571,7 @@ mod tests {
     fn test_list_repairs_records_written_under_the_old_normalization() {
         // A record persisted before #161 carries the mangled relative
         // spelling. Reading repairs it in memory, so the retention sweep and
-        // the Second Brain see the absolute tree the brief was really staged
+        // the legacy clean-up see the absolute tree the brief was really staged
         // under — without rewriting the file.
         let dir = tempdir().unwrap();
         let store = PrRunStore::new(dir.path().to_path_buf());

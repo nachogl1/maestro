@@ -5,7 +5,7 @@ import { useWorkJournalBackupStore } from "@/stores/useWorkJournalBackupStore";
 export const WORK_JOURNAL_BACKUP_CHECK_MS = 60 * 60 * 1000;
 
 /**
- * Work Journal backup timer, mounted once via `useBackgroundPollers`: one
+ * Work Journal backup timer, mounted once via `WorkJournalBackgroundWork`: one
  * check on start, then one every hour. The backend backs up only when a
  * folder is set and the last backup is a day old, so most checks write
  * nothing. In-app only; no OS scheduler.

@@ -1,9 +1,10 @@
 //! Pure parsing functions for Claude Code JSONL transcript lines.
 //!
 //! Each line in a transcript file (`~/.claude/projects/{project}/{sessionId}.jsonl`)
-//! is a JSON object representing a user message, assistant message, or
-//! file-history snapshot.  [`parse_transcript_line`] converts a single line
-//! into zero or more [`ClaudeEvent`] variants without performing any file I/O.
+//! is a JSON object: a user or assistant message, an attachment, a system
+//! entry, a file-history snapshot or another kind. [`parse_transcript_line`]
+//! converts the user, assistant, attachment and system entries into zero or
+//! more [`ClaudeEvent`] variants, skips the rest, and performs no file I/O.
 
 use serde::Deserialize;
 use serde_json::value::RawValue;
@@ -222,7 +223,8 @@ const DEFAULT_CONTEXT_WINDOW: u64 = 200_000;
 /// bundle) — it must stay in sync, because a model missing from it is divided
 /// by 200k and reports ~5x the real usage: bare `claude-sonnet-5` sessions on
 /// this machine carry ~478k context tokens, which a flat 200k default turned
-/// into "238.8%" and tripped the Samurai 45% handoff at ~9% real usage.
+/// into "238.8%" and tripped the (since removed) Samurai 45% handoff at ~9%
+/// real usage.
 ///
 /// Unknown models fall back to 200k, which errs toward OVER-stating usage —
 /// the safe direction for anything that acts on high context %.
@@ -852,16 +854,15 @@ fn parse_assistant_message(session_id: u32, entry: &Entry) -> Vec<ClaudeEvent> {
         // auto-compact reserve is subtracted — both match `/context`. (Claude
         // Code's status-line "% until auto-compact" is a *different* figure:
         // it adds output_tokens and divides by window - max_output - 13k, so
-        // it always reads higher. The badge and the 45% handoff track
-        // `/context`, the number the user can actually see.)
+        // it always reads higher. The context badge, the context alert and the
+        // Injector triggers track `/context`, the number the user can see.)
         let context_tokens =
             tu.input_tokens + tu.cache_read_input_tokens + tu.cache_creation_input_tokens;
         // An API-error entry (model "<synthetic>", isApiErrorMessage — e.g. a
         // 429 or a spend limit) carries an all-zero usage block, while a real
         // assistant call always has a non-zero prompt. Emitting its 0% would
-        // wipe the session's live reading in SamuraiContextStore and disarm
-        // the 45% handoff trigger (PRD §5.4) and the highest-context-first
-        // park order (§5.5).
+        // wipe the session's live reading in the session store, which the
+        // context alert and the Injector triggers act on.
         if context_tokens > 0 {
             let context_window = context_window_for_model(&model);
             let percent = (context_tokens as f64 / context_window as f64 * 1000.0).round() / 10.0;
@@ -1412,7 +1413,7 @@ mod tests {
     /// An API-error entry (`"<synthetic>"` + an all-zero usage block, the shape
     /// Claude Code writes on a 429 / spend limit) must NOT emit a 0% context
     /// reading — that would wipe the session's real percentage downstream and
-    /// disarm the handoff trigger. Its token counters still flow.
+    /// silence the context alert. Its token counters still flow.
     #[test]
     fn test_synthetic_api_error_usage_emits_no_context_update() {
         let line = r#"{"type":"assistant","isApiErrorMessage":true,"message":{"model":"<synthetic>","content":[{"type":"text","text":"API Error: 429"}],"usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0}},"uuid":"a-synthetic","timestamp":"2026-08-07T10:00:00Z"}"#;

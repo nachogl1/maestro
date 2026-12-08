@@ -1,10 +1,10 @@
-//! Event-driven waits shared by the integration test harnesses (moved out of
-//! the Samurai module in issue #610).
+//! Event-driven waits for the integration test harnesses (moved out of the
+//! Samurai module in issue #610).
 //!
-//! Every one of those harnesses drives work that does **not** run on the
-//! test's own runtime: park validation, brief staging and the replicator's
-//! ritual decision go to `tauri::async_runtime` behind `spawn_blocking` and
-//! real `git` subprocesses, on a runtime shared with the whole test binary.
+//! The harness that uses them today, the transcript watcher's tests, drives
+//! work that does **not** run on the test's own runtime: the watcher's
+//! deliveries come from an OS file-notification thread, queued behind
+//! whatever else the loaded test binary is doing.
 //!
 //! The waits used to be a fixed budget of 200 × 10 ms sleeps spent on the
 //! test's own, otherwise idle, current-thread runtime (issues #197, #198).
@@ -15,9 +15,9 @@
 //! claimed — 200 nominal-10 ms sleeps land on the ~15.6 ms system timer.)
 //!
 //! Here the waits block on a [`HarnessTick`] instead, signalled by whatever
-//! the harness can observe — the audit writer's `on_append` hook, a spawn
-//! emitter, a delivery writer — so a healthy run returns the instant its
-//! producer acts, however loaded the machine is. The wall-clock bound that
+//! the harness can observe — the transcript watcher's tests fire it from
+//! their event emitter — so a healthy run returns the instant its producer
+//! acts, however loaded the machine is. The wall-clock bound that
 //! remains is a **hang detector, not a race budget**: it never participates
 //! in a passing run.
 //!

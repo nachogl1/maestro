@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use crate::core::extended_paths::strip_extended_length;
 use crate::core::mcp_config_writer::{atomic_write, dir_lock};
 
-/// One context doc descriptor surfaced in the sidebar.
+/// One context doc descriptor surfaced in the Infra panel.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContextDoc {
@@ -217,8 +217,8 @@ async fn write_doc_atomically(pb: &Path, content: &str) -> Result<(), String> {
         pb.to_path_buf()
     };
 
-    // .mcp.json is also read-modify-written by session launch and the MCP
-    // sidebar under this per-directory lock; take it so neither loses edits.
+    // .mcp.json is also read-modify-written by session launch and the Infra
+    // panel's MCP section under this per-directory lock; take it so neither loses edits.
     let _guard = match (pb.file_name(), pb.parent()) {
         (Some(name), Some(parent)) if name == ".mcp.json" => {
             let key = strip_extended_length(&parent.to_string_lossy());

@@ -2,8 +2,8 @@ import { create } from "zustand";
 import type { AiMode } from "@/stores/useSessionStore";
 
 /**
- * A one-shot request, made from outside the terminal grid (e.g. the sidebar
- * History tab), to create a pre-configured slot in a project's grid and
+ * A one-shot request, made from outside the terminal grid (e.g. the History
+ * panel), to create a pre-configured slot in a project's grid and
  * launch it immediately. The grid for `tabId` consumes the request on mount
  * or as soon as it arrives — this indirection works whether or not the grid
  * is currently mounted, which the imperative grid handle cannot do.
@@ -61,7 +61,7 @@ interface PendingLaunchState {
 /**
  * Two requests are the same launch when every identifying field matches. The
  * old single-slot store accidentally deduped rapid duplicate requests (e.g. a
- * History-tab double-click, which would otherwise resume the same Claude
+ * History-panel double-click, which would otherwise resume the same Claude
  * session twice); the FIFO queue restores that on purpose, while distinct
  * launches still all queue.
  */

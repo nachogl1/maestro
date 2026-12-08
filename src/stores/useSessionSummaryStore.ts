@@ -32,7 +32,7 @@ function summaryKey(conv: SummaryTarget): string {
 
 /**
  * AI-written names and summaries for History rows. Shared across remounts so
- * switching sidebar tabs does not re-ask; the backend's disk cache covers
+ * closing and reopening the History panel does not re-ask; the backend's disk cache covers
  * app restarts.
  */
 export const useSessionSummaryStore = create<SessionSummaryState>((set, get) => ({

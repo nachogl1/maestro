@@ -71,7 +71,7 @@ impl MarketplaceManager {
 
     /// Generates a unique ID for a new marketplace source.
     fn generate_source_id() -> String {
-        // Simple UUID v4-like generation using random bytes
+        // The current time in nanoseconds as 32 hex digits (no random bytes)
         use std::time::{SystemTime, UNIX_EPOCH};
         let timestamp = SystemTime::now()
             .duration_since(UNIX_EPOCH)

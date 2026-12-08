@@ -30,7 +30,7 @@ const HEAD_SCAN_BYTES: u64 = 1024 * 1024;
 
 /// Bytes read back from the end of a transcript to recover the last message
 /// timestamp and a summary of the last activity. Deliberately small: transcripts
-/// reach tens of megabytes and this runs for every file on sidebar render.
+/// reach tens of megabytes and this runs for every file on History render.
 ///
 /// The same window also serves the newest `{"type":"last-prompt"}` (and any
 /// late `{"type":"summary"}`) lookup: Claude Code appends a `last-prompt`
@@ -633,7 +633,7 @@ fn scan_head(file: &mut fs::File) -> HeadInfo {
 /// conversation ended up doing.
 ///
 /// Seeking rather than streaming is the point: transcripts reach tens of
-/// megabytes and this runs per file on sidebar render.
+/// megabytes and this runs per file on History render.
 fn scan_tail(file: &mut fs::File, len: u64) -> TailInfo {
     let mut info = TailInfo::default();
     if len == 0 {

@@ -1,9 +1,10 @@
 /**
  * Issue map export: one self-contained HTML file of the map, to hand around.
  *
- * Same layout, legend, click/double-click behaviour, zoom and drag, and
- * footer as the modal, drawn with the Maestro palette (dark by default, light when the
- * reader's system asks for it). No external resources, so the file works
+ * Same layout, click/double-click behaviour, zoom and drag as the map window,
+ * plus a legend, hint line and footer the window does not have, drawn with the
+ * Maestro palette (dark by default, light when the reader's system asks for
+ * it). No external resources, so the file works
  * offline and from a mail attachment. A banner at the top says who made it
  * and when, because the file is a snapshot that goes stale the moment any
  * issue changes.

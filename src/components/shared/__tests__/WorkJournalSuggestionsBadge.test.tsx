@@ -27,7 +27,7 @@ function candidate(id: string, state: WorkJournalCandidate["state"]): WorkJourna
   };
 }
 
-/** The top-bar button as TopBar builds it. */
+/** The Work Journal icon button, with the label and badges the icon strip gives it. */
 function JournalButton(): JSX.Element {
   const label = useWorkJournalButtonLabel();
   return (

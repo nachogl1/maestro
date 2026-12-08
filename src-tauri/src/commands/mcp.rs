@@ -181,7 +181,7 @@ pub async fn write_session_mcp_config(
     let instance_id = status_server.instance_id();
 
     // Get full server configs for enabled discovered servers. Servers the
-    // user disabled for this project in the sidebar (Claude Code's native
+    // user disabled for this project in the Infra panel (Claude Code's native
     // disable lists in ~/.claude.json) are excluded even if the session slot
     // still has them ticked — copying them into the session .mcp.json would
     // sidestep the very list the toggle wrote.

@@ -108,7 +108,7 @@ export function useAppListeners(): void {
     };
   }, []);
 
-  // Initialize agent listener (tracks subagents for the sidebar Agents section)
+  // Initialize agent listener (tracks subagents for the Settings panel's Agents section)
   useEffect(() => {
     initAgentListener().catch((err) => {
       console.error("Failed to initialize agent listener:", err);
@@ -129,10 +129,11 @@ export function useAppListeners(): void {
     };
   }, []);
 
-  // Listen for CLI-initiated project open events (from `maestro /path`).
+  // Listen for project open events from a folder argument the app was
+  // started with.
   //
   // Two triggers:
-  //   1. A subsequent `maestro <path>` invocation fires the
+  //   1. Starting the app again with a folder argument while it runs fires the
   //      `cli-open-project` event immediately via the single-instance plugin.
   //   2. On first launch the path was captured in a backend slot; we drain it
   //      here on mount via `take_pending_cli_path`. That replaces the older

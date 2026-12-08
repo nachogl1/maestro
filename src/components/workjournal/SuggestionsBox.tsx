@@ -36,7 +36,7 @@ export interface SuggestionsBoxProps {
   readOnly?: boolean;
 }
 
-/** The one-time Granola opt-in question (PRD "Granola connector"). */
+/** The one-time Granola opt-in question (PRD §3.8 "Work Journal", Suggestions). */
 export const GRANOLA_OPT_IN_QUESTION =
   "Use your Granola meeting notes for suggestions? Notes are sent to Claude and not stored.";
 

@@ -1,6 +1,6 @@
 //! The Work Journal's activity collection: everything the user did in a time
 //! window, across the given projects, as one-line [`ActivityItem`]s for the
-//! candidate run (issue #313). PRD "Candidates" names the sources:
+//! candidate run (issue #313). PRD §3.8 "Work Journal" names the sources:
 //!
 //! - **Claude conversations** from the History listing, labelled with the AI
 //!   name and two-sentence summary History already caches (the cache is only
@@ -128,7 +128,7 @@ impl ActivitySources for LiveSources {
     ) -> Result<Vec<ClaudeSessionInfo>, String> {
         // At most CLAUDE_SESSION_LIMIT sessions per project (the most
         // recently active ones). A window near "now" is covered unless more
-        // were active since it began (PRD "Known risks").
+        // were active since it began (a known limit).
         let listing = list_claude_sessions_up_to(
             project.to_string(),
             extra_roots.to_vec(),

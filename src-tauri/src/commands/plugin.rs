@@ -19,7 +19,9 @@ use crate::core::extended_paths::{canonical_key, project_store_name};
 use crate::core::plugin_config_writer;
 use crate::core::plugin_manager::{PluginManager, ProjectPlugins};
 
-/// Discovers and returns plugins/skills configured in the project's `.plugins.json`.
+/// Discovers and returns the project's plugins/skills from every source the
+/// `PluginManager` scans (project and personal skills and commands, installed
+/// plugins, and the legacy `.plugins.json`).
 ///
 /// The project path is canonicalized before lookup. Results are cached.
 #[tauri::command]
@@ -33,7 +35,7 @@ pub async fn get_project_plugins(
     Ok(state.get_project_plugins(&canonical))
 }
 
-/// Re-parses the `.plugins.json` file for a project, updating the cache.
+/// Re-discovers a project's plugins/skills from every source, updating the cache.
 #[tauri::command]
 pub async fn refresh_project_plugins(
     state: State<'_, PluginManager>,

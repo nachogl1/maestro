@@ -37,7 +37,7 @@ import { cardClass, SectionHeader } from "./sectionChrome";
 const MAX_CONVERSATIONS_SHOWN = 10;
 
 /**
- * The one case this tab cannot cover, stated where it would otherwise look
+ * The one case this panel cannot cover, stated where it would otherwise look
  * like a bug. Maestro keeps worktrees in app data, outside the repo, so their
  * encoded transcript directory shares no prefix with the project path — once
  * the worktree is deleted nothing left on disk names it.
@@ -228,15 +228,15 @@ interface HistorySectionProps {
   /** Called after a recovery launch is queued so App can reveal the project. */
   onLaunch?: (tabId: string) => void;
   /**
-   * Zoom into a live terminal — the same sidebar→terminal route the Agents and
-   * Launch sections take. Used to reach a conversation that is hidden from the
+   * Zoom into a live terminal — the same panel→terminal route the Agents
+   * section takes. Used to reach a conversation that is hidden from the
    * resume list because it is already running.
    */
   onNavigate?: (tabId: string, sessionId: number) => void;
 }
 
 /**
- * Sidebar History tab: per-project collapsibles listing past Claude
+ * History panel: per-project collapsibles listing past Claude
  * conversations grouped by the checkout or worktree they ran in — one click
  * resumes a conversation, one click launches a fresh agent in a worktree.
  * Conversations currently running in a terminal are listed separately (with a

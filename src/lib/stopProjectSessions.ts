@@ -4,7 +4,7 @@ import { useSessionStore } from "@/stores/useSessionStore";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 
 /**
- * The sidebar's Stop All: kills every terminal of one project and drops them
+ * The Settings panel's Stop All: kills every terminal of one project and drops them
  * from the session store and from the project's tab. On a scratch project that
  * closes its last terminal, so it asks Delete or Keep like any other close.
  */
