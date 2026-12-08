@@ -16,7 +16,6 @@ import { RepoRail } from "./RepoRail";
 
 interface GitGraphPanelProps {
   open: boolean;
-  onClose: () => void;
   repoPath: string | null;
   currentBranch: string | null;
   repositories: RepositoryInfo[];
@@ -37,7 +36,6 @@ interface GitGraphPanelProps {
 
 export function GitGraphPanel({
   open,
-  onClose: _onClose,
   repoPath,
   currentBranch,
   repositories,

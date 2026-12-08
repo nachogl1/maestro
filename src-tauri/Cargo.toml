@@ -12,13 +12,6 @@ rust-version = "1.89"
 name = "maestro_lib"
 crate-type = ["lib"]
 
-[features]
-default = ["auto-backend"]
-# Automatically select the best backend for the platform
-auto-backend = []
-# Force xterm.js passthrough on all platforms
-xterm-only = []
-
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

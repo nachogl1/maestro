@@ -5,7 +5,6 @@
 use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_store::StoreExt;
 
-use crate::core::extended_paths::canonical_key;
 use crate::core::marketplace_manager::MarketplaceManager;
 use crate::core::marketplace_models::*;
 
@@ -207,59 +206,5 @@ pub async fn uninstall_plugin(
     // Emit event
     let _ = app.emit("marketplace:plugin-uninstalled", &installed_plugin_id);
 
-    Ok(())
-}
-
-/// Checks if a marketplace plugin is installed.
-#[tauri::command]
-pub async fn is_marketplace_plugin_installed(
-    state: State<'_, MarketplaceManager>,
-    marketplace_plugin_id: String,
-) -> Result<bool, String> {
-    Ok(state.is_plugin_installed(&marketplace_plugin_id))
-}
-
-// ========== Session Configuration Commands ==========
-
-/// Gets the marketplace configuration for a session.
-#[tauri::command]
-pub async fn get_session_marketplace_config(
-    state: State<'_, MarketplaceManager>,
-    project_path: String,
-    session_id: u32,
-) -> Result<SessionMarketplaceConfig, String> {
-    let canonical = canonical_key(&project_path)
-        .map_err(|e| format!("Invalid project path '{}': {}", project_path, e))?;
-
-    Ok(state.get_session_config(&canonical, session_id))
-}
-
-/// Sets whether a plugin is enabled for a session.
-#[tauri::command]
-pub async fn set_marketplace_plugin_enabled(
-    state: State<'_, MarketplaceManager>,
-    project_path: String,
-    session_id: u32,
-    installed_plugin_id: String,
-    enabled: bool,
-) -> Result<(), String> {
-    let canonical = canonical_key(&project_path)
-        .map_err(|e| format!("Invalid project path '{}': {}", project_path, e))?;
-
-    state.set_plugin_enabled_for_session(&canonical, session_id, &installed_plugin_id, enabled);
-    Ok(())
-}
-
-/// Clears session marketplace configuration.
-#[tauri::command]
-pub async fn clear_session_marketplace_config(
-    state: State<'_, MarketplaceManager>,
-    project_path: String,
-    session_id: u32,
-) -> Result<(), String> {
-    let canonical = canonical_key(&project_path)
-        .map_err(|e| format!("Invalid project path '{}': {}", project_path, e))?;
-
-    state.clear_session(&canonical, session_id);
     Ok(())
 }

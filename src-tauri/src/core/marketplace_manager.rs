@@ -22,9 +22,6 @@ const OFFICIAL_MARKETPLACE_NAME: &str = "Claude Code Official";
 const OFFICIAL_MARKETPLACE_URL: &str = "https://github.com/anthropics/claude-code";
 const OFFICIAL_MARKETPLACE_ID: &str = "official-anthropic-claude-code";
 
-/// Session key for per-session configuration: (project_path, session_id).
-type SessionKey = (String, u32);
-
 /// What one installed plugin directory contributes, by component kind.
 #[derive(Debug, Default)]
 struct PluginComponents {
@@ -45,8 +42,6 @@ pub struct MarketplaceManager {
     available_plugins: DashMap<String, Vec<MarketplacePlugin>>,
     /// All installed plugins.
     installed_plugins: RwLock<Vec<InstalledPlugin>>,
-    /// Per-session marketplace configuration.
-    session_configs: DashMap<SessionKey, SessionMarketplaceConfig>,
 }
 
 impl MarketplaceManager {
@@ -66,7 +61,6 @@ impl MarketplaceManager {
             sources: RwLock::new(vec![official_source]),
             available_plugins: DashMap::new(),
             installed_plugins: RwLock::new(Vec::new()),
-            session_configs: DashMap::new(),
         }
     }
 
@@ -849,72 +843,6 @@ impl MarketplaceManager {
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
-    }
-
-    /// Checks if a marketplace plugin is installed.
-    pub fn is_plugin_installed(&self, marketplace_plugin_id: &str) -> bool {
-        self.installed_plugins.read().unwrap_or_else(PoisonError::into_inner)
-            .iter()
-            .any(|p| {
-                matches!(&p.source, InstalledPluginSource::Marketplace { plugin_id, .. } if plugin_id == marketplace_plugin_id)
-            })
-    }
-
-    // ========== Session Configuration ==========
-
-    /// Gets the marketplace config for a session.
-    pub fn get_session_config(
-        &self,
-        project_path: &str,
-        session_id: u32,
-    ) -> SessionMarketplaceConfig {
-        let key = (project_path.to_string(), session_id);
-        self.session_configs
-            .get(&key)
-            .map(|c| c.clone())
-            .unwrap_or_default()
-    }
-
-    /// Sets whether a plugin is enabled for a session.
-    pub fn set_plugin_enabled_for_session(
-        &self,
-        project_path: &str,
-        session_id: u32,
-        installed_plugin_id: &str,
-        enabled: bool,
-    ) {
-        let key = (project_path.to_string(), session_id);
-
-        let mut config = self.session_configs.entry(key).or_default();
-        if enabled {
-            config
-                .disabled_plugins
-                .retain(|id| id != installed_plugin_id);
-            if !config
-                .enabled_plugins
-                .contains(&installed_plugin_id.to_string())
-            {
-                config.enabled_plugins.push(installed_plugin_id.to_string());
-            }
-        } else {
-            config
-                .enabled_plugins
-                .retain(|id| id != installed_plugin_id);
-            if !config
-                .disabled_plugins
-                .contains(&installed_plugin_id.to_string())
-            {
-                config
-                    .disabled_plugins
-                    .push(installed_plugin_id.to_string());
-            }
-        }
-    }
-
-    /// Clears session configuration when a session is closed.
-    pub fn clear_session(&self, project_path: &str, session_id: u32) {
-        let key = (project_path.to_string(), session_id);
-        self.session_configs.remove(&key);
     }
 
     // ========== Persistence ==========

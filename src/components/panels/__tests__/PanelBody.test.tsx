@@ -78,10 +78,6 @@ function mockInvoke() {
             exists: true,
           },
         ];
-      case "list_dev_processes":
-        return [];
-      case "list_docker_containers":
-        return { available: false, containers: [] };
       case "work_journal_ensure_pages":
         return {
           layout_version: 1,

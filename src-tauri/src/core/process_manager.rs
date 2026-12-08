@@ -777,18 +777,6 @@ impl ProcessManager {
         Ok(())
     }
 
-    /// PIDs of every shell this manager spawned and still tracks.
-    ///
-    /// Used by the Processes sidebar to badge OS processes that descend from
-    /// a Maestro-owned terminal.
-    pub fn tracked_pids(&self) -> Vec<i32> {
-        self.inner
-            .sessions
-            .iter()
-            .map(|entry| entry.value().child_pid)
-            .collect()
-    }
-
     /// Every tracked session with the PID of the shell backing it.
     ///
     /// Used by the agent-name lookup to tell which terminal a live claude

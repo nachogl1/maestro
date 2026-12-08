@@ -225,16 +225,6 @@ pub enum ClaudeEvent {
         timestamp: String,
     },
 
-    // === Status (MCP-sourced) ===
-    /// A status/state change reported by the session.
-    StatusUpdate {
-        session_id: u32,
-        state: String,
-        message: String,
-        needs_input_prompt: Option<String>,
-        timestamp: String,
-    },
-
     // === Token Usage (Transcript-sourced) ===
     /// Token usage for a single API call.
     TokenUsageUpdate {
@@ -303,7 +293,6 @@ impl ClaudeEvent {
             | ClaudeEvent::BackgroundTaskStarted { session_id, .. }
             | ClaudeEvent::BackgroundTaskFinished { session_id, .. }
             | ClaudeEvent::BackgroundLoopStopped { session_id, .. }
-            | ClaudeEvent::StatusUpdate { session_id, .. }
             | ClaudeEvent::TokenUsageUpdate { session_id, .. }
             | ClaudeEvent::ContextUsageUpdate { session_id, .. }
             | ClaudeEvent::ContextCompacted { session_id, .. } => *session_id,
@@ -426,14 +415,6 @@ impl ClaudeEvent {
                 timestamp,
             } => {
                 format!("BackgroundLoopStopped:{session_id}:{kind:?}:{timestamp}")
-            }
-            ClaudeEvent::StatusUpdate {
-                session_id,
-                state,
-                message,
-                ..
-            } => {
-                format!("StatusUpdate:{session_id}:{state}:{message}")
             }
             ClaudeEvent::TokenUsageUpdate {
                 session_id,
@@ -708,15 +689,8 @@ mod tests {
                 agent_run_id: None,
                 timestamp: "t".into(),
             },
-            ClaudeEvent::StatusUpdate {
-                session_id: 11,
-                state: "working".into(),
-                message: "m".into(),
-                needs_input_prompt: None,
-                timestamp: "t".into(),
-            },
             ClaudeEvent::TokenUsageUpdate {
-                session_id: 12,
+                session_id: 11,
                 input_tokens: 100,
                 output_tokens: 50,
                 cache_read_tokens: 10,
@@ -724,14 +698,14 @@ mod tests {
                 timestamp: "t".into(),
             },
             ClaudeEvent::SubagentLaunched {
-                session_id: 13,
+                session_id: 12,
                 agent_id: "s".into(),
                 agent_run_id: "run".into(),
                 model: "claude-fable-5".into(),
                 timestamp: "t".into(),
             },
             ClaudeEvent::ContextUsageUpdate {
-                session_id: 14,
+                session_id: 13,
                 model: "claude-fable-5".into(),
                 context_tokens: 400_000,
                 context_window: 1_000_000,
@@ -739,7 +713,7 @@ mod tests {
                 timestamp: "t".into(),
             },
             ClaudeEvent::ContextCompacted {
-                session_id: 15,
+                session_id: 14,
                 context_tokens: 48_210,
                 timestamp: "t".into(),
             },

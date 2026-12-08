@@ -9,7 +9,6 @@ import {
   moveSlotToSide,
   moveSlotToTreeEdge,
   removeLeaf,
-  splitLeaf,
   swapSlots,
   type TreeNode,
   tidyIntoRow,
@@ -50,14 +49,14 @@ describe("buildGridTree", () => {
 
 describe("swapSlots", () => {
   it("swaps two leaves in a 2-pane horizontal split", () => {
-    const tree = splitLeaf(createLeaf("a"), "a", "b", "vertical");
+    const tree = buildGridTree(["a", "b"]);
     const swapped = swapSlots(tree, "a", "b");
 
     expect(collectSlotIds(swapped)).toEqual(["b", "a"]);
   });
 
   it("preserves split ratio when swapping (does not rebuild layout)", () => {
-    let tree = splitLeaf(createLeaf("a"), "a", "b", "vertical");
+    let tree = buildGridTree(["a", "b"]);
     if (tree.type !== "split") throw new Error("expected split node");
     tree = updateRatio(tree, tree.id, 0.7);
 
@@ -68,13 +67,13 @@ describe("swapSlots", () => {
   });
 
   it("returns the original tree when swapping a slot with itself", () => {
-    const tree = splitLeaf(createLeaf("a"), "a", "b", "vertical");
+    const tree = buildGridTree(["a", "b"]);
     const result = swapSlots(tree, "a", "a");
     expect(result).toBe(tree);
   });
 
   it("returns the original tree if either slot is not present", () => {
-    const tree = splitLeaf(createLeaf("a"), "a", "b", "vertical");
+    const tree = buildGridTree(["a", "b"]);
     expect(swapSlots(tree, "a", "missing")).toBe(tree);
     expect(swapSlots(tree, "missing", "b")).toBe(tree);
   });
@@ -89,7 +88,7 @@ describe("swapSlots", () => {
   });
 
   it("does not mutate the input tree", () => {
-    const tree = splitLeaf(createLeaf("a"), "a", "b", "vertical");
+    const tree = buildGridTree(["a", "b"]);
     const before = collectSlotIds(tree).join(",");
     swapSlots(tree, "a", "b");
     expect(collectSlotIds(tree).join(",")).toBe(before);

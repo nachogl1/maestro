@@ -146,14 +146,6 @@ export interface InstalledPlugin {
   is_enabled: boolean;
 }
 
-/** Session-specific marketplace plugin configuration. */
-export interface SessionMarketplaceConfig {
-  /** IDs of enabled installed plugins. */
-  enabled_plugins: string[];
-  /** IDs of explicitly disabled plugins (overrides defaults). */
-  disabled_plugins: string[];
-}
-
 /** Filter options for browsing plugins. */
 export interface MarketplaceFilters {
   /** Filter by category. */

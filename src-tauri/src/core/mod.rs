@@ -48,7 +48,7 @@ pub mod worktree_manager;
 pub use claude_event::ClaudeEvent;
 pub use error::PtyError;
 pub use event_bus::EventBus;
-pub use font_detector::{detect_available_fonts, is_font_available, AvailableFont};
+pub use font_detector::{detect_available_fonts, AvailableFont};
 pub use process_manager::ProcessManager;
 pub use status_server::StatusServer;
 // Only the two types `commands::terminal` reads are re-exported here. Every

@@ -1104,21 +1104,3 @@ function EagleZoomTab({
     </button>
   );
 }
-
-/**
- * Get a grid handle for a specific tab to call addSession.
- */
-export function useMultiProjectGridRef() {
-  const gridRefs = useRef<Map<string, TerminalGridHandle>>(new Map());
-
-  return {
-    getGridRef: (tabId: string) => gridRefs.current.get(tabId),
-    setGridRef: (tabId: string, handle: TerminalGridHandle | null) => {
-      if (handle) {
-        gridRefs.current.set(tabId, handle);
-      } else {
-        gridRefs.current.delete(tabId);
-      }
-    },
-  };
-}

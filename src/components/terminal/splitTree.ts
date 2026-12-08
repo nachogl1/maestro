@@ -39,40 +39,6 @@ export function createLeaf(slotId: string): LeafNode {
 }
 
 /**
- * Split an existing leaf into a SplitNode containing the original leaf
- * and a new leaf for `newSlotId`.
- *
- * Returns the original tree unchanged if `targetSlotId` is not found.
- */
-export function splitLeaf(
-  tree: TreeNode,
-  targetSlotId: string,
-  newSlotId: string,
-  direction: SplitDirection,
-): TreeNode {
-  if (tree.type === "leaf") {
-    if (tree.slotId === targetSlotId) {
-      return {
-        type: "split",
-        id: uid(),
-        direction,
-        children: [tree, createLeaf(newSlotId)],
-        ratio: 0.5,
-      };
-    }
-    return tree;
-  }
-
-  // Recurse into split children
-  const [left, right] = tree.children;
-  const newLeft = splitLeaf(left, targetSlotId, newSlotId, direction);
-  const newRight = splitLeaf(right, targetSlotId, newSlotId, direction);
-
-  if (newLeft === left && newRight === right) return tree; // no change
-  return { ...tree, children: [newLeft, newRight] };
-}
-
-/**
  * Remove a leaf from the tree.
  *
  * When a leaf is removed, its sibling is promoted to replace the parent
