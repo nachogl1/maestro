@@ -1,0 +1,26 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 744,
+  "title": "Bug: deleting a standalone skill fails on Windows, and it deletes without asking",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 754,
+  "merged_at": "2026-12-08T20:39:29Z",
+  "merge_commit": "032aa2814b07b30cd2402813a509757cc4db0f96",
+  "seam": "src/components/sidebar/ (InfraTab.tsx and its tests)",
+  "story": "Deleting a project or personal skill from Infra, Plugins & Skills, used to fail on Windows with \"Skill path '...' is not a directory\". On other systems it deleted at once, without asking. Now the delete works on Windows, and every delete first shows a Yes/No \"Delete Skill\" question; No keeps the skill.",
+  "checks": [
+    {
+      "key": "sidebar/delete-standalone-skill-windows",
+      "criterion": "On Windows, deleting a project skill removes its folder.",
+      "steps": "Create the file .claude/skills/qa-demo/SKILL.md inside a project folder (Windows path separators) with frontmatter name: qa-demo. Open the project in Maestro, go to the Infra tab and open Plugins & Skills. Hover qa-demo, click the red bin, then click Yes.",
+      "expected": "qa-demo leaves the list, its folder is gone from disk, and there is no \"is not a directory\" error."
+    },
+    {
+      "key": "sidebar/delete-standalone-skill-cancel",
+      "criterion": "Declining the question deletes nothing.",
+      "steps": "Do the same setup, click the bin on qa-demo, then click No.",
+      "expected": "A \"Delete Skill\" question names \"qa-demo\" and says it cannot be undone. After No, the skill is still listed and its folder is still on disk."
+    }
+  ],
+  "no_qa_reason": null
+}

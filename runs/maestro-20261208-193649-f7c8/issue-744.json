@@ -1,0 +1,25 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 744,
+  "title": "Bug: deleting a standalone skill fails on Windows, and it deletes without asking",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-08T20:11:00Z",
+  "finished_at": "2026-12-08T20:39:29Z",
+  "outcome": "merged",
+  "pr": 754,
+  "summary": "Deleting a project or personal skill from the Infra tab now finds the skill's folder for Windows paths too, and first asks through the app's Yes/No dialog; No deletes nothing.",
+  "agents": [
+    { "name": "dev-744", "model": "opus", "tokens_total": 139925, "tokens_source": "tool" },
+    { "name": "review-744-r1", "model": "opus", "tokens_total": 118641, "tokens_source": "tool" },
+    { "name": "review-744-r2", "model": "opus", "tokens_total": 116764, "tokens_source": "tool" }
+  ],
+  "phases": { "qa_seconds": 0, "dev_seconds": 1211, "review_seconds": 398, "ci_seconds": 0 },
+  "rounds": { "review": 2, "ci": 1 },
+  "friction": [
+    "The issue named NotepadPanel's window.confirm as the pattern to reuse, but window.confirm never asks in the Tauri window (the dialog plugin makes it async); it cost one review round and a critical issue (#755) for the four other callers"
+  ],
+  "lessons_learned": [
+    "In this app a confirmation is always the awaited ask() from @tauri-apps/plugin-dialog, never window.confirm: a story that adds an 'are you sure?' should say so, and tests must mock ask, not window.confirm"
+  ],
+  "deferred": []
+}
