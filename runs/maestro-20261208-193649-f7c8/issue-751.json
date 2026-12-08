@@ -1,0 +1,20 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 751,
+  "title": "Stop Dependabot's weekly version updates and delete the two unused lock files",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-08T22:18:00Z",
+  "finished_at": "2026-12-08T22:33:02Z",
+  "outcome": "merged",
+  "pr": 761,
+  "summary": "Deleted .github/dependabot.yml and the two member-level lock files (src-tauri/Cargo.lock, maestro-mcp-server/Cargo.lock) that no build reads; only the root Cargo.lock is tracked now and a full rebuild does not recreate the deleted files.",
+  "agents": [
+    { "name": "dev-751", "model": "opus", "tokens_total": 97236, "tokens_source": "tool" },
+    { "name": "review-751-r1", "model": "opus", "tokens_total": 101417, "tokens_source": "tool" }
+  ],
+  "phases": { "qa_seconds": 0, "dev_seconds": 518, "review_seconds": 331, "ci_seconds": 0 },
+  "rounds": { "review": 1, "ci": 1 },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}

@@ -1,0 +1,13 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 751,
+  "title": "Stop Dependabot's weekly version updates and delete the two unused lock files",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 761,
+  "merged_at": "2026-12-08T22:33:02Z",
+  "merge_commit": "be36d561f9871cfb12468d70ae1be455b7847296",
+  "seam": ".github/dependabot.yml, src-tauri/Cargo.lock, maestro-mcp-server/Cargo.lock",
+  "story": "A settings file for automatic version updates and two unused lock files were deleted. Nothing in the app changed.",
+  "checks": [],
+  "no_qa_reason": "Repository housekeeping only; nothing in the app changes."
+}
