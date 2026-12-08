@@ -98,6 +98,24 @@ describe("SettingsDialog", () => {
     );
   });
 
+  it("describes what the Features and Updates sections really hold", () => {
+    render(<SettingsDialog onClose={vi.fn()} />);
+    const dialog = screen.getByRole("dialog", { name: "Settings" });
+    const cases = [
+      { label: "Features", text: "Which tools show in the strip on the left.", gone: /top bar/ },
+      {
+        label: "Updates",
+        text: "Maestro's version, licences and updates.",
+        gone: /terminal command/,
+      },
+    ];
+    for (const { label, text, gone } of cases) {
+      openSection(label);
+      expect(within(dialog).getByText(text)).toBeInTheDocument();
+      expect(within(dialog).queryByText(gone)).not.toBeInTheDocument();
+    }
+  });
+
   it("holds the settings that used to live in the sidebar and in separate dialogs", async () => {
     render(<SettingsDialog onClose={vi.fn()} />);
     openSection("Features");
