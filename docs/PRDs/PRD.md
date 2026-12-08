@@ -305,9 +305,9 @@ to be built. The sub-section numbers stay as they are, because code comments cit
 
 - The `website/` docs site is published on GitHub Pages from `main`, cut to Home, Installation, Features,
   Troubleshooting and Privacy and brought up to date; it holds the only install steps and the README links to it;
-  every project link (source, releases, issues, licence) points to `nachogl1/maestro`; the only other GitHub links
-  are the footer's credit to the original project and its creator; the footer carries the author credit the
-  maintainer chose
+  every project link (source, releases, issues, licence) points to `nachogl1/maestro`; the only links to another GitHub
+  project or account are the footer's credit to the original project and its creator; the footer carries the
+  author credit the maintainer chose
   ([Maestro's public GitHub page](https://github.com/nachogl1/maestro/issues/484)).
 
 ### 4.10 Scratch projects
