@@ -96,8 +96,9 @@ Where the two differ on something section 4 covers, section 4 holds.
 - The Git panel (Mod+2) has Commits (graph and changed files), Branches (search, check out, create, rename, delete,
   fetch with prune, worktrees with an unsaved-work warning), Status (changed files per worktree, side-by-side diff,
   discard), and — with `gh` signed in — PRs (filters, detail; no actions menu), Issues (filter,
-  search, comment, close, reopen; assignees are neither shown nor changed here, only filtered by "assigned to me";
-  the issue map shows them) and Discussions (read and comment). In eagle view it is a per-project
+  search, comment, close, reopen; assignees are neither shown nor changed here, only filtered (the Assigned chip,
+  or `assignee:` in the search box); the issue map shows them) and Discussions (read and comment). In eagle view
+  it is a per-project
   carousel. Review requests and assigned issues are polled every 5 minutes and announced as toasts. A top-bar PRs
   pill totals every open pull request across open projects (shown whenever there is one) and opens a dropdown:
   projects with open pull requests, then their pull requests (the ones waiting for your review first, marked with a
