@@ -1,3 +1,4 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import {
   AlertTriangle,
   Check,
@@ -905,11 +906,18 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
 
   // Handle deleting a standalone skill
   const handleDeleteSkill = useCallback(
-    async (e: React.MouseEvent, skillId: string, skillPath: string | null) => {
+    async (e: React.MouseEvent, skillId: string, skillName: string, skillPath: string | null) => {
       e.stopPropagation();
       if (!skillPath || !projectPath) return;
-      // skill.path points to SKILL.md file, we need the parent directory
-      const skillDir = skillPath.replace(/\/[^/]+$/, ""); // Remove filename to get directory
+      // The backend removes the folder for good (no Recycle Bin), so ask first.
+      const confirmed = await ask(
+        `Delete the skill "${skillName}"? Its folder is removed and this cannot be undone.`,
+        { title: "Delete Skill", kind: "warning" },
+      ).catch(() => false);
+      if (!confirmed) return;
+      // skill.path points to the SKILL.md file; cut at either separator, since
+      // Windows paths from the backend use backslashes.
+      const skillDir = skillPath.replace(/[\\/][^\\/]+$/, "");
       await deleteSkill(skillId, skillDir, projectPath);
     },
     [deleteSkill, projectPath],
@@ -1131,7 +1139,7 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
                         {canDeleteSkill(skill) && (
                           <button
                             type="button"
-                            onClick={(e) => handleDeleteSkill(e, skill.id, skill.path)}
+                            onClick={(e) => handleDeleteSkill(e, skill.id, skill.name, skill.path)}
                             disabled={isDeleting}
                             className="shrink-0 rounded p-0.5 opacity-0 group-hover:opacity-100 hover:bg-maestro-red/10 transition-opacity"
                             title="Delete skill"
