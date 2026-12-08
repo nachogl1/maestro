@@ -1,0 +1,20 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 746,
+  "title": "Website: correct five wrong or misleading sentences",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-08T20:54:00Z",
+  "finished_at": "2026-12-08T21:07:43Z",
+  "outcome": "merged",
+  "pr": 757,
+  "summary": "Five sentences on the public website that the app contradicted are corrected (among them the Privacy switches and the Linux install and update steps); website text only, no code change.",
+  "agents": [
+    { "name": "dev-746", "model": "opus", "tokens_total": 122665, "tokens_source": "tool" },
+    { "name": "review-746-r1", "model": "opus", "tokens_total": 105725, "tokens_source": "tool" }
+  ],
+  "phases": { "qa_seconds": 0, "dev_seconds": 711, "review_seconds": 80, "ci_seconds": 0 },
+  "rounds": { "review": 1, "ci": 1 },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}
