@@ -1,3 +1,4 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import {
   AlertTriangle,
   Check,
@@ -909,13 +910,11 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
       e.stopPropagation();
       if (!skillPath || !projectPath) return;
       // The backend removes the folder for good (no Recycle Bin), so ask first.
-      if (
-        !window.confirm(
-          `Delete the skill "${skillName}"? Its folder is removed and this cannot be undone.`,
-        )
-      ) {
-        return;
-      }
+      const confirmed = await ask(
+        `Delete the skill "${skillName}"? Its folder is removed and this cannot be undone.`,
+        { title: "Delete Skill", kind: "warning" },
+      ).catch(() => false);
+      if (!confirmed) return;
       // skill.path points to the SKILL.md file; cut at either separator, since
       // Windows paths from the backend use backslashes.
       const skillDir = skillPath.replace(/[\\/][^\\/]+$/, "");

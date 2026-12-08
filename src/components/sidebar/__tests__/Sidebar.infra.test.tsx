@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
+import { ask } from "@tauri-apps/plugin-dialog";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The persisted zustand stores hydrate through the Tauri store plugin at
 // import time; happy-dom has no Tauri backend, so stub it out.
@@ -22,6 +23,8 @@ import { useWorkspaceStore, type WorkspaceTab } from "@/stores/useWorkspaceStore
 import { InfraTab } from "../InfraTab";
 
 const invokeMock = vi.mocked(invoke);
+// The desktop app asks through the Tauri dialog plugin, mocked in src/test/setup.ts.
+const askMock = vi.mocked(ask);
 
 function buildTab(overrides: Partial<WorkspaceTab> = {}): WorkspaceTab {
   return {
@@ -215,11 +218,8 @@ describe("InfraTab skill deletion", () => {
 
   beforeEach(() => {
     invokeMock.mockReset();
+    askMock.mockReset();
     useWorkspaceStore.setState({ tabs: [buildTab()] });
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   // The backend builds Windows paths with backslashes; cutting only at "/"
@@ -240,18 +240,18 @@ describe("InfraTab skill deletion", () => {
     skillDir,
   }) => {
     mockProjectSkill(skillFilePath);
-    vi.spyOn(window, "confirm").mockReturnValue(true);
+    askMock.mockResolvedValue(true);
     await clickDeleteSkill();
     await waitFor(() => expect(deletedSkillPaths()).toEqual([skillDir]));
   });
 
   it("asks before deleting and deletes nothing when the question is declined", async () => {
     mockProjectSkill("/home/dev/maestro/.claude/skills/tidy-notes/SKILL.md");
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    askMock.mockResolvedValue(false);
     await clickDeleteSkill();
-    expect(confirmSpy).toHaveBeenCalledTimes(1);
-    expect(confirmSpy.mock.calls[0][0]).toContain(SKILL_NAME);
-    expect(confirmSpy.mock.calls[0][0]).toContain("cannot be undone");
+    await waitFor(() => expect(askMock).toHaveBeenCalledTimes(1));
+    expect(askMock.mock.calls[0][0]).toContain(SKILL_NAME);
+    expect(askMock.mock.calls[0][0]).toContain("cannot be undone");
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(deletedSkillPaths()).toEqual([]);
   });

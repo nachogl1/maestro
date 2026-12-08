@@ -876,7 +876,7 @@ with their licence texts.
 ## Infra: deleting a standalone skill
 
 - In the Infra tab, open **Plugins & Skills** and hover a project or personal skill to see its red bin button.
-- Clicking the bin asks first, naming the skill and saying it cannot be undone, because Maestro removes the skill's
-  whole folder for good (it does not go to the Recycle Bin).
-- **OK** deletes the skill's folder and refreshes the list; **Cancel** deletes nothing.
+- Clicking the bin opens a **Delete Skill** question first, naming the skill and saying it cannot be undone,
+  because Maestro removes the skill's whole folder for good (it does not go to the Recycle Bin).
+- **Yes** deletes the skill's folder and refreshes the list; **No**, or closing the question, deletes nothing.
 - This works on Windows too: an earlier version failed there with "Skill path '…' is not a directory".
