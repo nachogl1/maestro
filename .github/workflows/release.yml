@@ -2,7 +2,9 @@ name: Release
 
 # Publishes signed Windows and macOS installers on every push to main so the
 # installed app can update itself (Settings → check for updates, or the
-# startup banner).
+# startup banner). A push whose changed files all sit under docs/ or website/
+# or are Markdown (.md) files does not run it (paths-ignore below); a manual
+# run still can.
 #
 # Version scheme: MAJOR.MINOR come from src-tauri/tauri.conf.json, PATCH is the
 # run number of this workflow, so every run is strictly newer than the last.
