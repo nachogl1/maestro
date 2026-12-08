@@ -872,3 +872,11 @@ with their licence texts.
 - Settings → Changelog shows the 5 newest changes, under the day they were made, newest first. A **Show older**
   button under them reveals every change; it is not there when there are 5 changes or fewer.
 - Upkeep notes that change nothing you see (lines starting with `Maintenance:`) never show in the list.
+
+## Infra: deleting a standalone skill
+
+- In the Infra tab, open **Plugins & Skills** and hover a project or personal skill to see its red bin button.
+- Clicking the bin asks first, naming the skill and saying it cannot be undone, because Maestro removes the skill's
+  whole folder for good (it does not go to the Recycle Bin).
+- **OK** deletes the skill's folder and refreshes the list; **Cancel** deletes nothing.
+- This works on Windows too: an earlier version failed there with "Skill path '…' is not a directory".

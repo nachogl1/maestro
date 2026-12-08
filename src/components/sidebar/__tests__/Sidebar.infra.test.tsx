@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The persisted zustand stores hydrate through the Tauri store plugin at
 // import time; happy-dom has no Tauri backend, so stub it out.
@@ -165,5 +165,94 @@ describe("InfraTab (one group per open project)", () => {
     expect(screen.queryByRole("button", { name: "maestro" })).not.toBeInTheDocument();
     expect(screen.getByText("MCP Servers")).toBeInTheDocument();
     expect(screen.getByText("Project Context")).toBeInTheDocument();
+  });
+});
+
+describe("InfraTab skill deletion", () => {
+  const SKILL_NAME = "tidy-notes";
+
+  function mockProjectSkill(skillFilePath: string): void {
+    invokeMock.mockImplementation(async (cmd: string) => {
+      switch (cmd) {
+        case "get_mcp_status":
+          return { servers: [], connectors: [] };
+        case "get_project_plugins":
+        case "refresh_project_plugins":
+          return {
+            skills: [
+              {
+                id: `project:${SKILL_NAME}`,
+                name: SKILL_NAME,
+                description: "",
+                icon: null,
+                plugin_id: null,
+                source: { type: "project" },
+                path: skillFilePath,
+              },
+            ],
+            plugins: [],
+          };
+        default:
+          return [];
+      }
+    });
+  }
+
+  /** Opens the Plugins & Skills section and clicks the skill's delete button. */
+  async function clickDeleteSkill(): Promise<void> {
+    render(<InfraTab />);
+    // The section opens from the chevron button just before its label.
+    const sectionHeader = screen.getByText("Plugins & Skills").parentElement as HTMLElement;
+    fireEvent.click(within(sectionHeader).getAllByRole("button")[0]);
+    fireEvent.click(await screen.findByTitle("Delete skill"));
+  }
+
+  function deletedSkillPaths(): string[] {
+    return invokeMock.mock.calls
+      .filter(([c]) => c === "delete_skill")
+      .map(([, args]) => (args as { skillPath: string }).skillPath);
+  }
+
+  beforeEach(() => {
+    invokeMock.mockReset();
+    useWorkspaceStore.setState({ tabs: [buildTab()] });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // The backend builds Windows paths with backslashes; cutting only at "/"
+  // used to send the SKILL.md path itself, which the backend refuses.
+  it.each([
+    {
+      separator: "backslash",
+      skillFilePath: "C:\\git\\maestro\\.claude\\skills\\tidy-notes\\SKILL.md",
+      skillDir: "C:\\git\\maestro\\.claude\\skills\\tidy-notes",
+    },
+    {
+      separator: "forward-slash",
+      skillFilePath: "/home/dev/maestro/.claude/skills/tidy-notes/SKILL.md",
+      skillDir: "/home/dev/maestro/.claude/skills/tidy-notes",
+    },
+  ])("deletes the skill's folder, not its file, for a $separator path", async ({
+    skillFilePath,
+    skillDir,
+  }) => {
+    mockProjectSkill(skillFilePath);
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await clickDeleteSkill();
+    await waitFor(() => expect(deletedSkillPaths()).toEqual([skillDir]));
+  });
+
+  it("asks before deleting and deletes nothing when the question is declined", async () => {
+    mockProjectSkill("/home/dev/maestro/.claude/skills/tidy-notes/SKILL.md");
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await clickDeleteSkill();
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(confirmSpy.mock.calls[0][0]).toContain(SKILL_NAME);
+    expect(confirmSpy.mock.calls[0][0]).toContain("cannot be undone");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(deletedSkillPaths()).toEqual([]);
   });
 });
