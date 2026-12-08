@@ -17,9 +17,9 @@ What Maestro does today. **Mod** means Ctrl on Windows and Linux, Cmd on a Mac.
 
 ## Projects and terminals
 
-- **Projects as tabs.** Open a folder with **+** in the tab bar (or pass a folder to the `maestro` command line).
-  **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle the tabs; **Mod+Shift+Left/Right** moves one. A hidden project keeps its
-  terminals running. A multi-repository workspace asks for the repository and branch when you add a terminal.
+- **Projects as tabs.** Open a folder with **+** in the tab bar. **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle the
+  tabs; **Mod+Shift+Left/Right** moves one. A hidden project keeps its terminals running. A multi-repository
+  workspace asks for the repository and branch when you add a terminal.
 - **Two kinds of terminal.** **Mod+T** adds a terminal card with the cursor in its name box; pick **Claude Code** or a
   **plain shell** and press **Enter**. A terminal can run in its own git worktree, so agents never edit the same
   checkout.
@@ -66,10 +66,9 @@ What Maestro does today. **Mod** means Ctrl on Windows and Linux, Cmd on a Mac.
 
 - **Injector (Alt+4)** sends one message to every running terminal you tick, across projects, and tells you which
   sends failed. A terminal that received a message shows an amber message icon on its header until you click it.
-- **Triggers** send a message when a terminal's context reaches a percent you choose, to that terminal or to every
-  terminal the trigger watches. They can watch every terminal, including new ones, keep working with the panel
-  closed, and come back after a restart. A **History** list shows every firing of the last week and whether it
-  arrived.
+- **Triggers** send a message when a terminal's context reaches a percent you choose, only to the terminal that
+  reached it. They can watch every terminal, including new ones, keep working with the panel closed, and come back
+  after a restart. A **History** list shows every firing of the last week and whether it arrived.
 - **Conclave (Alt+C)** asks the Claude agents you tick to talk to each other, say which files, worktrees and ports
   they use, and agree who uses what.
 
@@ -96,7 +95,9 @@ back after a restart.
 
 ## GitHub and the issue map
 
-- A badge in the top bar counts the review requests and issues assigned to you.
+- The **PRs** pill in the top bar shows how many pull requests are open across your open projects, and is hidden
+  when none is. Click it to step from projects to their pull requests (the ones waiting for your review first) to
+  one pull request's details, with a button that opens it on GitHub.
 - The **PROJECTS** pill shows, per open project, how many open issues carry each label, and lists them.
 - The **issue map (Alt+M)** opens in its own window: a project's GitHub issues in columns by level, so you see what
   blocks what. Filter by label, progress or assignee, search by number or words, click an issue to trace its chain
@@ -126,5 +127,6 @@ Turn it on at first start or in **Settings → Work Journal**.
 
 ## Settings
 
-Appearance (dark or light theme), Features, Notifications, Updates, Terminal, AI command lines, Scratch projects,
-Work Journal, Keyboard shortcuts (every shortcut in one list) and Changelog (what changed, newest first).
+Appearance (dark or light theme), Features, Notifications, Updates, Privacy (switches for the usage bar, the Workshop
+and History summaries), Terminal, AI command lines, Scratch projects, Work Journal, Keyboard shortcuts (every
+shortcut in one list) and Changelog (what changed, newest first).
