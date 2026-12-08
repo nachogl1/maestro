@@ -40,9 +40,9 @@ plus one read of the person's Claude usage limits with their existing Claude Cod
 
 ## 3. Shipped today
 
-Sections 3 and 4 both describe what is built. Section 3 is the product as it stood when this document was first
-written; section 4 is what was decided on the planning map and built since. Where the two differ, section 4 is the
-newer truth.
+Sections 3 and 4 both describe what is built. Section 3 began as the product at the first draft and has been
+corrected since, but was not re-checked line by line; section 4 is what the planning map decided and is now built.
+Where the two differ on something section 4 covers, section 4 holds.
 
 ### 3.1 Projects, terminals and views
 
@@ -57,7 +57,7 @@ newer truth.
   full-height columns. Mod+Alt+Left/Right moves focus in every view; Alt+Shift+arrows swap the focused terminal with
   its neighbour. Terminals, project tabs, the zoom strip and the parked pills can be dragged.
 - The header shows a red "Context threshold reached" pill (an icon only with many terminals) and a blinking red frame
-  when a Claude terminal's context use reaches the alert percent (default 35 %, set in the Settings panel).
+  when a Claude terminal's context use reaches the alert percent (default 35 %, set in Settings → Notifications).
 
 ### 3.2 Status, parking and attention
 
@@ -161,9 +161,10 @@ newer truth.
 
 ### 3.9 Window, settings and updates
 
-- Top bar: Tidy up, the PRs pill, the PROJECTS pill (§4.6), new terminal, eagle view and the window controls.
-  Panels open from the icon strip on the far left (§4.4), not from the top bar: History (Alt+1), Files, Git (Mod+2),
-  Notes (Mod+5), Work Journal, Injector (Alt+4), Workshop, Infra (Alt+2) and Settings (Alt+3).
+- Top bar: Tidy up, the PRs pill, the PROJECTS pill (§4.6), new terminal and eagle view; the window controls sit at
+  the end of the project-tab row above it (macOS uses its own). Panels open from the icon strip on the far left
+  (§4.4), not from the top bar: History (Alt+1), Files, Git (Mod+2), Notes (Mod+5), Work Journal, Injector (Alt+4),
+  Workshop, Infra (Alt+2) and Settings (Alt+3). The Work Journal icon can be hidden in Settings → Features.
 - A usage bar at the bottom of the window shows the Claude account's usage limits, read from Anthropic's usage
   endpoint with the Claude Code sign-in already stored on the computer. It can be switched off in Settings → Privacy
   (on by default); switched off, it sends nothing and the bottom of the window shows a muted "Usage bar off" that
@@ -178,8 +179,8 @@ newer truth.
 
 Each item was settled on the planning map after this document's first draft and has since been built; every
 sub-section was checked against the code on 2026-12-08. The linked ticket holds the full decision, and the UX
-prototypes in `docs/ux/prototypes/` are the layouts that were built. Nothing decided is waiting to be built. The
-sub-section numbers stay as they are, because code comments cite them.
+prototypes in `docs/ux/prototypes/` are the layouts that were built. As of 2026-12-08, nothing decided is waiting
+to be built. The sub-section numbers stay as they are, because code comments cite them.
 
 ### 4.1 Parking and terminal tabs
 
@@ -304,8 +305,9 @@ sub-section numbers stay as they are, because code comments cite them.
 
 - The `website/` docs site is published on GitHub Pages from `main`, cut to Home, Installation, Features,
   Troubleshooting and Privacy and brought up to date; it holds the only install steps and the README links to it;
-  every link points to `nachogl1/maestro`, apart from the footer's credit to the original project; the footer
-  carries the author credit the maintainer chose
+  every project link (source, releases, issues, licence) points to `nachogl1/maestro`; the only other GitHub links
+  are the footer's credit to the original project and its creator; the footer carries the author credit the
+  maintainer chose
   ([Maestro's public GitHub page](https://github.com/nachogl1/maestro/issues/484)).
 
 ### 4.10 Scratch projects
