@@ -1,0 +1,20 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 745,
+  "title": "Settings: correct the Features and Updates descriptions",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 756,
+  "merged_at": "2026-12-08T20:53:00Z",
+  "merge_commit": "9a6b2642e2480eaf079659f237fcd7fa8ab26154",
+  "seam": "src/components/settings/ (SettingsDialog.tsx and its tests)",
+  "story": "The Settings window now describes the Features section correctly: its switches hide icons in the strip on the left, not in the top bar. The Updates section's description no longer mentions the maestro terminal command, which was removed earlier. Nothing else in Settings changed.",
+  "checks": [
+    {
+      "key": "settings/section-descriptions",
+      "criterion": "The Features description names the left strip, and the Updates description no longer mentions the maestro terminal command.",
+      "steps": "Open Maestro, then open Settings. Click Features in the section menu and read the line under the Settings title. Click Updates and read the same line.",
+      "expected": "Features says \"Which tools show in the strip on the left.\" and nothing about the top bar. Updates says \"Maestro's version, licences and updates.\" and nothing about a terminal command."
+    }
+  ],
+  "no_qa_reason": null
+}
