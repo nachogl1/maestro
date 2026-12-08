@@ -1,0 +1,31 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 748,
+  "title": "Remove dead code left behind by removed features",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-08T21:28:00Z",
+  "finished_at": "2026-12-08T22:03:52Z",
+  "outcome": "merged",
+  "pr": 759,
+  "summary": "Removed 19 items of dead code (unused Tauri commands such as the process scanner, the old three-dot thinking indicator, dead CSS and two unused Cargo features): 39 files, about 1,638 lines gone, 17 tests of deleted code deleted with it, no visible change. A throw-away copy of the app started and the listed areas worked as before.",
+  "agents": [
+    { "name": "dev-748", "model": "opus", "tokens_total": 248466, "tokens_source": "tool" },
+    { "name": "review-748-r1", "model": "opus", "tokens_total": 146378, "tokens_source": "tool" },
+    { "name": "review-748-r2", "model": "opus", "tokens_total": 147812, "tokens_source": "tool" }
+  ],
+  "phases": { "qa_seconds": 0, "dev_seconds": 1521, "review_seconds": 572, "ci_seconds": 0 },
+  "rounds": { "review": 2, "ci": 1 },
+  "friction": [],
+  "lessons_learned": [
+    "A live check of the app is possible from a worktree while the installed Maestro runs and port 1420 is taken: tauri dev with its own identifier, vite on another port through a --config override (devUrl and beforeDevCommand) and a WebView2 remote-debugging port, driven over the Chrome DevTools Protocol; give the dev agent that recipe in its brief"
+  ],
+  "deferred": [
+    {
+      "severity": "medium",
+      "area": "marketplace (the catalog read path in src-tauri/)",
+      "what": "In the live check the official plugin catalog failed to load with \"Invalid JSON: invalid type: map, expected a string\", so the marketplace browser opens with an empty list and a user can add no plugin from it",
+      "why": "Outside the story; the reviewer confirmed the removed code is not on the catalog download or reading path",
+      "owner": "unowned — next harvest"
+    }
+  ]
+}

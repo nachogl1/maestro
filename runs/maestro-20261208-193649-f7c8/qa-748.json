@@ -1,0 +1,38 @@
+{
+  "run_id": "maestro-20261208-193649-f7c8",
+  "issue": 748,
+  "title": "Remove dead code left behind by removed features",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 759,
+  "merged_at": "2026-12-08T22:03:52Z",
+  "merge_commit": "fa19c2974c0dc6a3158fb3a49f75ef8234415fff",
+  "seam": "src-tauri/src/commands/, src-tauri/src/core/, src-tauri/src/github/, src-tauri/build.rs, src-tauri/src/lib.rs, src-tauri/Cargo.toml, src/components/terminal/, src/components/git/, src/components/shared/MultiProjectView.tsx, src/lib/claudemd.ts, src/types/, src/styles/globals.css",
+  "story": "This was a clean-up with no visible change. It removed backend commands nobody called, the old three-dot thinking indicator (already replaced by the status dot) and dead CSS. The Git panel, Infra, marketplace, fonts, new terminals and status dots should behave exactly as before.",
+  "checks": [
+    {
+      "key": "git/graph-and-tabs",
+      "criterion": "After this change the Git panel still shows history and its graph.",
+      "steps": "Open a throw-away git repository that has a merge commit. Open the Git panel, then look at Commits, Branches and Status.",
+      "expected": "Every commit with its graph lines and the merge curves, the branch list, and the worktree status."
+    },
+    {
+      "key": "infra/extensions-lists",
+      "criterion": "The MCP, plugins and marketplace views still open.",
+      "steps": "Open a project, then Infra. Expand MCP Servers and Plugins & Skills, then click Add plugin.",
+      "expected": "Both lists filled and the marketplace browser open."
+    },
+    {
+      "key": "terminal/new-worktree-status-dot",
+      "criterion": "A new terminal in a new worktree still works.",
+      "steps": "Choose AI mode Terminal and working directory New Worktree, click Launch, then open the terminal list.",
+      "expected": "The terminal opens in a new worktree, with a labelled status dot."
+    },
+    {
+      "key": "settings/font-list",
+      "criterion": "The font list still fills.",
+      "steps": "Open Settings, then Terminal.",
+      "expected": "The font picker lists installed monospace fonts."
+    }
+  ],
+  "no_qa_reason": null
+}
