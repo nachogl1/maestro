@@ -1,8 +1,9 @@
 # Maestro — Product Requirements Document v1
 
-Status: draft for the maintainer's approval. Written from the code on `main` (2026-11-13) and from every decision
+Status: describes the product as built. First written from the code on `main` (2026-11-13) and from every decision
 settled on the planning map [Wayfinder map: November 2026 corrections and new features](https://github.com/nachogl1/maestro/issues/476).
-Where the code and an older document disagree, the code is what this file describes as shipped.
+Where the code and an older document disagree, the code is what this file describes as shipped. It has been
+corrected against the code since; daily work lands on `develop` and `main` is the release branch.
 
 ## 1. What Maestro is
 
@@ -16,7 +17,8 @@ project, who wants to notice the moment an agent needs an answer and otherwise n
 
 **What it is not:** an editor or IDE, a hosted service, or a team tool. Everything runs on the person's computer;
 nothing is sent anywhere except through the tools the person already uses (git, `gh`, the Claude CLI, Granola),
-plus one read of the person's Claude usage limits with their existing Claude Code sign-in (§3.9).
+plus one read of the person's Claude usage limits with their existing Claude Code sign-in, and the check for and
+download of updates from GitHub Releases of `nachogl1/maestro` (both in §3.9).
 
 ## 2. Vocabulary
 
@@ -57,7 +59,9 @@ Where the two differ on something section 4 covers, section 4 holds.
 - Eagle view (Mod+G) shows every project's terminals; its `+` asks which project. Zoom (Mod+1) maximises the
   focused terminal; Alt+Left/Right switch while zoomed. Tidy up (Alt+T) puts every terminal in one row of
   full-height columns. Mod+Alt+Left/Right moves focus in every view; Alt+Shift+arrows swap the focused terminal with
-  its neighbour. Terminals, project tabs, the zoom strip and the parked pills can be dragged.
+  its neighbour. Terminals, project tabs, the zoom strip and the parked pills can be dragged. In eagle view a new
+  terminal that lands in an empty space of a layout the person arranged takes that whole space
+  ([a new terminal takes the whole empty space](https://github.com/nachogl1/maestro/issues/729)).
 - The header shows a small red warning icon (its hover text reads "Context threshold reached") and a blinking red frame
   when a Claude terminal's context use reaches the alert percent (default 35 %, set in Settings → Notifications).
 
@@ -104,6 +108,8 @@ Where the two differ on something section 4 covers, section 4 holds.
   projects with open pull requests, then their pull requests (the ones waiting for your review first, marked with a
   symbol), then a detail card (title, author, draft or ready, checks, review state, created date, Open on GitHub)
   ([PRs pill dropdown](https://github.com/nachogl1/maestro/issues/663)).
+- Text written on GitHub (issues, pull requests, comments, discussions) is shown with harmless formatting only:
+  HTML embedded in it is filtered first ([filter the HTML in GitHub text](https://github.com/nachogl1/maestro/issues/678)).
 - The issue map (Alt+M, or "Show issue map" in Issues) opens in its own window for the focused project, with a
   picker for every open project and each repository of a multi-repo project. Issues sit in columns by level, epics on
   the left, coloured by who takes them (agent-ready, needs-human, outside-change, no label, epic), with a progress
@@ -170,14 +176,24 @@ Where the two differ on something section 4 covers, section 4 holds.
   (§4.4), not from the top bar: History (Alt+1), Files, Git (Mod+2), Notes (Mod+5), Work Journal, Injector (Alt+4),
   Workshop, Infra (Alt+2) and Settings (Alt+3). The Work Journal icon can be hidden in Settings → Features.
 - A usage bar at the bottom of the window shows the Claude account's usage limits, read from Anthropic's usage
-  endpoint with the Claude Code sign-in already stored on the computer. It can be switched off in Settings → Privacy
+  endpoint with the Claude Code sign-in already stored on the computer; the request names Maestro and its version
+  as its sender, not Claude Code. It can be switched off in Settings → Privacy
   (on by default); switched off, it sends nothing and the bottom of the window shows a muted "Usage bar off" that
   opens Settings at Privacy.
 - Settings dialog: Appearance, Features, Notifications, Updates, Privacy, Terminal, AI command lines, Scratch
-  projects, Work Journal, Keyboard shortcuts, Changelog (read at build time from `docs/changelog/`).
-- Updates: every push to `main` builds a signed Windows `.msi` and macOS `.dmg` as a GitHub Release on
-  `nachogl1/maestro`; the app checks, offers "Download and Install" (warning first when terminals are open), and can
-  install on launch.
+  projects, Work Journal, Keyboard shortcuts, Changelog (read at build time from `docs/changelog/`). Changelog
+  shows the 5 newest lines, leaves out lines that start with `Maintenance:` and has Show older for the rest.
+  Updates has a Licences row that opens Maestro's own licence and the notices of the open-source software and the
+  font it ships ([licence and third-party notices](https://github.com/nachogl1/maestro/issues/688)).
+- Updates: a push to `main` builds a Windows `.msi` and a macOS `.dmg` as a GitHub Release on `nachogl1/maestro`,
+  unless it changes only `docs/`, `website/` or Markdown files, and only once the test suites pass on that commit.
+  The installers carry no paid code-signing certificate (Windows shows a "Run anyway" warning); each update is
+  signed with Maestro's own updater key, which the app checks before installing. The app checks, offers "Download
+  and Install" (warning first when terminals are open), and can install on launch.
+- Maestro asks first, and does nothing on No, before deleting a standalone skill, a note or a Claude conversation
+  transcript, checking out a commit, or closing a GitHub issue
+  ([deleting a skill asks first](https://github.com/nachogl1/maestro/issues/744),
+  [four "are you sure?" questions that never asked](https://github.com/nachogl1/maestro/issues/755)).
 
 ## 4. Decided on the planning map, now built
 
@@ -266,7 +282,9 @@ to be built. The sub-section numbers stay as they are, because code comments cit
   only that sentence and **See more**, which opens the whole text, its time and project in a read-only dialog; the
   cursor in the card shows the whole text for editing, and leaving the card shortens it again (display only, the
   stored text never changes)
-  ([pasted text stays inside the entry card](https://github.com/nachogl1/maestro/issues/695)).
+  ([pasted text stays inside the entry card](https://github.com/nachogl1/maestro/issues/695)). Up and down arrow
+  buttons on a card swap it with the block right above or below; Alt+Up and Alt+Down do the same while the cursor
+  is in the card's text ([cards can be reordered](https://github.com/nachogl1/maestro/issues/674)).
 - **One summary per project per day:** about 120 characters, outcomes only, from all the project's work except
   meetings; later work comes as an update suggestion (old text struck through above the new); Accept rewrites the
   card; typed cards never get updates
@@ -313,6 +331,8 @@ to be built. The sub-section numbers stay as they are, because code comments cit
   project or account are the footer's credit to the original project and its creator; the footer carries the
   author credit the maintainer chose
   ([Maestro's public GitHub page](https://github.com/nachogl1/maestro/issues/484)).
+- The README and every page of the site open with an experimental-software warning: no warranty, and the person is
+  responsible for what the agents do ([experimental-software warning](https://github.com/nachogl1/maestro/issues/694)).
 
 ### 4.10 Scratch projects
 
@@ -406,9 +426,14 @@ to be built. The sub-section numbers stay as they are, because code comments cit
 
 - Tauri desktop app: React 18 and TypeScript on Vite for the interface, Rust 1.89 for the backend, a bundled
   `maestro-mcp-server` sidecar.
-- Releases: signed installers on GitHub Releases of `nachogl1/maestro`, from `main`; self-update from those releases.
-  The public page (§4.9) is on GitHub Pages, built from `main`.
+- Releases: installers on GitHub Releases of `nachogl1/maestro`, from `main`, with no paid code-signing certificate
+  ([dropped for now](https://github.com/nachogl1/maestro/issues/690)); self-update from those releases, each update signed with
+  Maestro's own updater key. The public page (§4.9) is on GitHub Pages, built from `main`.
 - Data stays on the person's computer (app data folder); the Work Journal backup goes only to the folder they pick.
-- AI calls go through the person's own Claude CLI (`claude -p`) — suggestions, report, spelling fixer — never an
-  API key stored by Maestro; the usage bar reuses the Claude Code sign-in and stores nothing of its own.
+- AI calls go through the person's own Claude CLI (`claude -p`) — the Work Journal's suggestions, report and
+  spelling fixer, History summaries and the Workshop — never an API key stored by Maestro; the usage bar reuses the
+  Claude Code sign-in and stores nothing of its own.
 - The upstream `its-maestro-baby/maestro` is read-only; every pull request targets the fork.
+- The app keeps the identifier `com.maestro.app`, the one the original project uses, so both apps installed on one
+  computer would use the same identifier-based data location; kept on the maintainer's word
+  ([decide the app identifier](https://github.com/nachogl1/maestro/issues/689)).
