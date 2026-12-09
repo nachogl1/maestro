@@ -1,0 +1,38 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 755,
+  "title": "Bug: four \"are you sure?\" questions never ask, so notes and session transcripts are deleted at once",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 767,
+  "merged_at": "2026-12-09T16:42:35Z",
+  "merge_commit": "11549b49880b7842f00d0e8bc9248963c944eb40",
+  "seam": "src/components/notepad/NotepadPanel.tsx, src/components/terminal/PreLaunchCard.tsx, src/components/git/GitGraphPanel.tsx, src/components/git/issues/IssueDetailPanel.tsx",
+  "story": "Four actions said they would ask \"are you sure?\" but did nothing of the kind in the desktop app. Deleting a note, deleting a session transcript from the new terminal card, checking out a commit and closing a GitHub issue all went ahead at once. Each now opens a real Yes/No question. No, or a question that fails to open, changes nothing; Yes behaves exactly as before.",
+  "checks": [
+    {
+      "key": "notepad/delete-note-asks",
+      "criterion": "Deleting a note asks first, and answering no keeps it.",
+      "steps": "Open the Notes panel (Ctrl+5) and click New. Type \"test note one\". Hover the tab and click its cross, then answer No. Click the bin above the note and answer Yes.",
+      "expected": "A \"Delete Note\" Yes/No window opens each time. After No the note stays with its text; after Yes it is gone."
+    },
+    {
+      "key": "terminal/delete-session-transcript-asks",
+      "criterion": "Deleting a session transcript asks first, and answering no keeps it.",
+      "steps": "In a project with at least one earlier throw-away Claude session, add a new terminal card (Ctrl+T) with AI Mode Claude Code. Under Resume Previous Session, hover the throw-away session and click its bin, then answer No. Repeat and answer Yes.",
+      "expected": "A \"Delete Session\" question appears each time. After No the row stays; after Yes the row disappears."
+    },
+    {
+      "key": "git/checkout-commit-asks",
+      "criterion": "Checking out a commit asks first, and answering no stays on the branch.",
+      "steps": "Open the Git panel (Ctrl+2) on a throw-away repository and go to the Commits tab. Click an older commit, then Checkout, and answer No. Repeat and answer Yes.",
+      "expected": "A \"Checkout Commit\" question appears each time. After No the branch is unchanged; after Yes the repository is on a detached HEAD at that commit."
+    },
+    {
+      "key": "git/close-issue-asks",
+      "criterion": "Closing an issue asks first, and answering no leaves it open.",
+      "steps": "In the Git panel's Issues tab of a throw-away GitHub repository, open an open test issue. Click Close Issue and answer No. Repeat and answer Yes.",
+      "expected": "A \"Close Issue\" question appears each time. After No the issue stays open; after Yes it shows as closed."
+    }
+  ],
+  "no_qa_reason": null
+}

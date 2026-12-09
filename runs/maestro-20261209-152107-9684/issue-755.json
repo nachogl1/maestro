@@ -1,0 +1,38 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 755,
+  "title": "Bug: four \"are you sure?\" questions never ask, so notes and session transcripts are deleted at once",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-09T16:22:27Z",
+  "finished_at": "2026-12-09T16:43:13Z",
+  "outcome": "merged",
+  "pr": 767,
+  "summary": "Deleting a note, deleting a session transcript, checking out a commit and closing a GitHub issue used window.confirm, which the dialog plugin turns into a Promise that always counts as yes, so each ran at once. All four now ask through an awaited ask(); no, or a failed dialog, does nothing. 12 new tests.",
+  "agents": [
+    {
+      "name": "dev-755",
+      "model": "opus",
+      "tokens_total": 159777,
+      "tokens_source": "tool"
+    },
+    {
+      "name": "review-755-r1",
+      "model": "opus",
+      "tokens_total": 126351,
+      "tokens_source": "tool"
+    }
+  ],
+  "phases": {
+    "qa_seconds": 0,
+    "dev_seconds": 956,
+    "review_seconds": 173,
+    "ci_seconds": 0
+  },
+  "rounds": {
+    "review": 1,
+    "ci": 1
+  },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}
