@@ -1,0 +1,20 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 763,
+  "title": "Website: correct five sentences on the features page that the app contradicts",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 768,
+  "merged_at": "2026-12-09T16:57:52Z",
+  "merge_commit": "b39295a8d469459925d727103fd74c14152a3b66",
+  "seam": "website/features.md",
+  "story": "The public features page used to call History summaries and the weekly Workshop report always on. It also presented the tab-move and pin shortcuts as working everywhere and called the context warning a pill. It now states when each one applies, and no app screen changed.",
+  "checks": [
+    {
+      "key": "website/features-corrections",
+      "criterion": "The five sentences on the features page match what the app does, with the condition or \"off until allowed\" stated.",
+      "steps": "Once the change is released and the site is deployed from main, open https://nachogl1.github.io/maestro/features/. Read the corrected sentences under \"Projects and terminals\", \"Status and attention\" and \"Panels\".",
+      "expected": "The tab-move keys work only on the project tab that has the keyboard focus. The pin shortcut works on a zoomed-in or eagle-view terminal. The context alert is a small red warning icon with the hover text \"Context threshold reached\". History shows the title or first prompt, or an AI name and summary once allowed. The Workshop report is off until allowed."
+    }
+  ],
+  "no_qa_reason": null
+}

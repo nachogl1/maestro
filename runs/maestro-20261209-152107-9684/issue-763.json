@@ -1,0 +1,38 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 763,
+  "title": "Website: correct five sentences on the features page that the app contradicts",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-09T16:43:35Z",
+  "finished_at": "2026-12-09T16:58:32Z",
+  "outcome": "merged",
+  "pr": 768,
+  "summary": "Five sentences on the public features page promised more than the app does (AI History summaries and the weekly Workshop report as always on, two shortcuts as working everywhere, the context warning as a pill). Each now states its condition; website text only, no code change.",
+  "agents": [
+    {
+      "name": "dev-763",
+      "model": "opus",
+      "tokens_total": 126399,
+      "tokens_source": "tool"
+    },
+    {
+      "name": "review-763-r1",
+      "model": "opus",
+      "tokens_total": 119304,
+      "tokens_source": "tool"
+    }
+  ],
+  "phases": {
+    "qa_seconds": 0,
+    "dev_seconds": 696,
+    "review_seconds": 91,
+    "ci_seconds": 0
+  },
+  "rounds": {
+    "review": 1,
+    "ci": 1
+  },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}
