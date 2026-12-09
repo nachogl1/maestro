@@ -1,0 +1,38 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 764,
+  "title": "CI: the pull request checks also run the build and cargo clippy",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-09T16:58:46Z",
+  "finished_at": "2026-12-09T17:19:52Z",
+  "outcome": "merged",
+  "pr": 769,
+  "summary": "The pull request checks ran typecheck, lint, tests and the format check but neither the production build nor cargo clippy, which the local gate lists. The Frontend job now runs npm run build and the Rust job runs cargo clippy; both passed on the pull request's own check run.",
+  "agents": [
+    {
+      "name": "dev-764",
+      "model": "opus",
+      "tokens_total": 116765,
+      "tokens_source": "tool"
+    },
+    {
+      "name": "review-764-r1",
+      "model": "opus",
+      "tokens_total": 103550,
+      "tokens_source": "tool"
+    }
+  ],
+  "phases": {
+    "qa_seconds": 0,
+    "dev_seconds": 1086,
+    "review_seconds": 73,
+    "ci_seconds": 0
+  },
+  "rounds": {
+    "review": 1,
+    "ci": 1
+  },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}

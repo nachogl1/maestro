@@ -1,0 +1,13 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 764,
+  "title": "CI: the pull request checks also run the build and cargo clippy",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 769,
+  "merged_at": "2026-12-09T17:19:14Z",
+  "merge_commit": "4ac931166cafdaffcf34575001a1a181574a4d30",
+  "seam": ".github/workflows/pr-checks.yml",
+  "story": "The automatic checks on a pull request now also run the production build and clippy (a Rust code checker), matching the gate agents run locally. Nothing in the app changed.",
+  "checks": [],
+  "no_qa_reason": "The change is only in the automatic pull request checks; nothing a user can see or use."
+}
