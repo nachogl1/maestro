@@ -1,0 +1,13 @@
+{
+  "reconciled_at": "4481bf3662c1ce08d1cd2da16a40e832fa24f672",
+  "last_reconcile": "2026-12-09",
+  "accepted": [
+    {
+      "lens": "1",
+      "issue": "none",
+      "section": "docs/PRDs/PRD.md, 6. Acceptance bar (the line on the gate passing on CI) and 7. Build decisions (Rust 1.89 for the backend)",
+      "reason": "It is fine as it is: two stories merged on the local gate on the maintainer's word and 1.89 is only the minimum Rust, but nothing breaks and no reader would build the wrong thing.",
+      "on": "2026-12-09"
+    }
+  ]
+}
