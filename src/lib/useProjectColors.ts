@@ -8,7 +8,7 @@ import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
  *
  * Subscribes to the open tab names and returns the shared
  * name → color map from {@link resolveProjectColors}, so every surface
- * (project tabs, eagle tiles, sidebar, zoom tab bar) shows the same color for
+ * (project tabs, eagle tiles, the panels, zoom tab bar) shows the same color for
  * a project even after a clash between two names has been resolved.
  */
 export function useProjectColors(): Map<string, string> {

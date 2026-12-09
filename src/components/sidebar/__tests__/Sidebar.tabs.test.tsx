@@ -99,8 +99,6 @@ function mockInvoke() {
         return { name: "Test User", email: "test@example.com" };
       case "git_list_remotes":
         return [];
-      case "get_default_worktree_base_dir":
-        return "C:\\worktrees";
       // Infra tab reads — stores write these results straight into arrays,
       // so they must resolve to the right shapes, not undefined.
       case "get_mcp_status":
@@ -108,8 +106,6 @@ function mockInvoke() {
       case "get_custom_mcp_servers":
       case "get_project_mcp_servers":
       case "refresh_project_mcp_servers":
-      case "get_marketplace_sources":
-      case "get_available_plugins":
       case "get_installed_plugins":
         return [];
       case "get_project_plugins":

@@ -1,6 +1,6 @@
 /**
- * A single notepad tab. Notes live in the right-side pane next to the GitHub
- * views and are persisted across app restarts via {@link useNotesStore}.
+ * A single notepad tab. Notes live in the Notes panel (opened from the left
+ * icon strip) and are persisted across app restarts via {@link useNotesStore}.
  *
  * Notes are fully user-managed: they are only ever created and deleted by
  * explicit user action. (They used to be auto-created per terminal session,

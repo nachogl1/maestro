@@ -497,8 +497,8 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
   // Ref to access latest onAllSessionsClosed without adding it to callback deps
   const onAllSessionsClosedRef = useRef(onAllSessionsClosed);
   onAllSessionsClosedRef.current = onAllSessionsClosed;
-  // Slots configured from consumed pending launches (History tab, PR review,
-  // crash recovery) whose deferred launch has not fired yet. An array, not a
+  // Slots configured from consumed pending launches (History tab, crash
+  // recovery) whose deferred launch has not fired yet. An array, not a
   // single id: the FIFO pending-launch store can deliver several claims
   // before the first launch fires (fresh-eyes finding B). Also feeds the
   // landing-view guard in handleKill (finding A) — a claimed-but-unlaunched
@@ -556,7 +556,7 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
     }
   }, [focusedSessionId]);
 
-  // Ordered slot IDs from the split tree (defines Cmd+1-9 ordering)
+  // Ordered slot IDs from the split tree (defines the focus-cycling order)
   const orderedSlotIds = useMemo(() => collectSlotIds(layoutTree), [layoutTree]);
 
   // Zoom tab strip display order: the user-dragged order (store) wins; slots
@@ -590,7 +590,7 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
   );
 
   // Compute launched slots in tree order for keyboard navigation.
-  // Parked panes are hidden, so Cmd+1-9 and cycling skip them.
+  // Parked panes are hidden, so focus cycling skips them.
   const launchedSlots = useMemo(() => {
     const slotMap = new Map(slots.map((s) => [s.id, s]));
     return orderedSlotIds
@@ -1067,7 +1067,7 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
 
       // If this is the last slot, return to idle landing view immediately —
       // UNLESS a queued/claimed launch is about to land in this grid (a
-      // History-tab resume, a PR review, a crash-recovery restore — fresh-eyes
+      // History-tab resume or a crash-recovery restore — fresh-eyes
       // finding A). Dropping to the landing view unmounts the grid, which
       // would destroy that launch. In that case fall through to the normal
       // in-place removal and let the pending-launch effects (below) launch it
@@ -1703,7 +1703,7 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
     ],
   );
 
-  // History-tab / PR-review / crash-recovery launches: consume the pending-launch
+  // History-tab / crash-recovery launches: consume the pending-launch
   // store and launch each claimed slot once it has committed to state.
   usePendingLaunch({
     tabId,
@@ -1971,7 +1971,6 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
           />
         </DraggablePane>
       );
-      // eslint-disable-next-line react-hooks/exhaustive-deps -- Deps cover all render-affecting state
     },
     [
       slots,
@@ -2899,7 +2898,7 @@ function ZoomTab({
   });
 
   // The strip scrolls horizontally with a hidden scrollbar, so a tab activated
-  // by keyboard (Alt+Arrow / number keys) can sit outside the visible range.
+  // by keyboard (Alt+Arrow) can sit outside the visible range.
   // "nearest" on both axes limits the scroll to the strip itself.
   const nodeRef = useRef<HTMLElement | null>(null);
   const combinedRef = useCallback(

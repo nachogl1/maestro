@@ -9,7 +9,7 @@ import {
 import { flushWorkJournalSaves } from "@/stores/useWorkJournalStore";
 
 /**
- * The Work Journal can pop out of the right pane into its own OS window
+ * The Work Journal can pop out of its panel into its own OS window
  * (layout B), so it can sit on a second screen next to the terminals.
  */
 export const WORK_JOURNAL_WINDOW_LABEL = "work-journal";

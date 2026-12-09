@@ -4,7 +4,7 @@
 fn main() {
     // WebKitGTK GPU compatibility fix for Linux
     // Disables DMA-BUF renderer to prevent "GBM EGL display" errors on systems
-    // with incompatible GPU drivers. See README for details on enabling GPU acceleration.
+    // with incompatible GPU drivers. A value already set in the environment is kept.
     #[cfg(target_os = "linux")]
     {
         if std::env::var("WEBKIT_DISABLE_DMABUF_RENDERER").is_err() {

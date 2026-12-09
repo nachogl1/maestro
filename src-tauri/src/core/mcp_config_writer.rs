@@ -236,7 +236,8 @@ fn merge_with_existing(
         json!({})
     };
 
-    // Keep all servers EXCEPT this session's Maestro entry
+    // Keep every server EXCEPT Maestro's own entries (all of them, not only
+    // this session's: the new "maestro-status" entry replaces them)
     let mut final_servers: serde_json::Map<String, Value> = root
         .get("mcpServers")
         .and_then(|s| s.as_object())
@@ -352,7 +353,8 @@ pub async fn write_session_mcp_config(
     let lock = dir_lock(working_dir);
     let _guard = lock.lock().await;
 
-    // Merge with existing .mcp.json if present (preserve user servers AND other sessions)
+    // Merge with existing .mcp.json if present (user servers are kept; every
+    // Maestro entry is replaced by this session's)
     let mcp_path = working_dir.join(".mcp.json");
     let mut final_config = merge_with_existing(&mcp_path, mcp_servers, session_id)?;
 

@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 /**
  * Thin wrapper over the generic initial-prompt tauri command
  * (`src-tauri/src/commands/initial_prompt.rs`), following the per-domain lib
- * module convention (`lib/processes.ts`, …).
+ * module convention (`lib/git.ts`, …).
  *
  * This is the "launch a terminal with an initial prompt" capability any
  * feature can reuse: queue a `PendingLaunch` carrying `initialPrompt` and the
@@ -12,8 +12,8 @@ import { invoke } from "@tauri-apps/api/core";
 
 /**
  * Arms a one-shot initial prompt for a just-launched session (Rust
- * `terminal_arm_initial_prompt`). TerminalGrid calls this right before it
- * types the CLI command, so the backend can type the prompt into the PTY on the
+ * `terminal_arm_initial_prompt`). The slot launch (`useSlotLaunch`) calls this
+ * right before it types the CLI command, so the backend can type the prompt into the PTY on the
  * session's first SessionStarted hook signal, when claude is actually up.
  *
  * The prompt may be multi-line: the backend collapses every whitespace run to

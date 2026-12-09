@@ -68,15 +68,6 @@ interface AgentState {
 }
 
 /**
- * Store of the subagents seen in each session's transcript.
- *
- * A finished agent is kept with its final status, its brief and its report,
- * so a whole orchestration run can be read back after every agent has
- * stopped. Nothing expires them on a timer and a dead session does not drop
- * them — the only removals are [`clearFinishedAndDead`] and quitting the app,
- * since this store is in memory only.
- */
-/**
  * Apply one event to the agent list, returning the SAME array reference when
  * nothing changed (which lets `set` skip the subscriber notification, exactly
  * as the old per-event `return state` did). Pure, so a whole batch can be
@@ -203,6 +194,15 @@ function applyEvent(agents: SubagentInfo[], event: ClaudeEvent): SubagentInfo[] 
   }
 }
 
+/**
+ * Store of the subagents seen in each session's transcript.
+ *
+ * A finished agent is kept with its final status, its brief and its report,
+ * so a whole orchestration run can be read back after every agent has
+ * stopped. Nothing expires them on a timer and a dead session does not drop
+ * them — the only removals are [`clearFinishedAndDead`] and quitting the app,
+ * since this store is in memory only.
+ */
 export const useAgentStore = create<AgentState>((set) => ({
   agents: [],
 

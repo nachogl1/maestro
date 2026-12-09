@@ -1,13 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-/** Status of CLAUDE.md file at project root */
-export interface ClaudeMdStatus {
-  exists: boolean;
-  path: string;
-  content: string | null;
-}
-
-/** A context doc/config file surfaced in the sidebar. */
+/** A context doc/config file surfaced in the Infra panel. */
 export type ContextDocTier = "user" | "project";
 export type ContextDocKind = "claude" | "agents" | "readme" | "gitignore" | "settings" | "mcp";
 

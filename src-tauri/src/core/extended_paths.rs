@@ -7,7 +7,7 @@
 //! cache, working directory and saved record keys on the stripped spelling
 //! these helpers produce, so it lives in one place. Moved here unchanged from
 //! the Samurai file inventory and the Samurai injector (issue #610): MCP,
-//! plugins, the marketplace, files, scratch projects, the CLI, CLAUDE.md, MCP
+//! plugins, files, scratch projects, the CLI, CLAUDE.md, MCP
 //! settings, the Work Journal and the AI runner all depend on them.
 
 use std::path::{Path, PathBuf};
@@ -16,17 +16,17 @@ use std::path::{Path, PathBuf};
 /// path (resolves `..`, short names and case), per fork convention. `None`
 /// when the path does not exist.
 ///
-/// `pub(crate)`: the Second Brain's guarded read
-/// (`commands/samurai.rs::samurai_file_read`, issue #82) must canonicalize
-/// both sides of its containment check exactly the way the managed delete
-/// does — one canonicalization shared, never a second copy that can drift.
+/// `pub(crate)`: the guarded file and scratch-folder commands
+/// (`commands/files.rs`, `commands/scratch.rs`), the legacy clean-up and the
+/// PR-run records canonicalize both sides of their containment checks with
+/// it — one canonicalization shared, never a second copy that can drift.
 pub(crate) fn canonical_stripped(path: &Path) -> Option<PathBuf> {
     canonical_key(path).ok().map(PathBuf::from)
 }
 
 /// [`canonical_stripped`] as a STRING key, keeping the `io::Error` so a
 /// command can report why the path was refused. The one spelling every
-/// per-project cache (MCP, plugin, marketplace and session managers) keys
+/// per-project cache (MCP, plugin and session managers) keys
 /// on: a raw `fs::canonicalize(..).to_string_lossy()` kept the `\\?\`
 /// prefix on Windows, so the same project could sit under two keys next to
 /// code that strips it. The strip is [`strip_extended_length`]'s plain
@@ -88,7 +88,7 @@ fn legacy_extended_length(key: &str) -> String {
     key.to_string()
 }
 
-/// Any spelling of a Windows path a samurai store can hand back, mapped to
+/// Any spelling of a Windows path a saved record can hand back, mapped to
 /// the plain ABSOLUTE one. Two rules:
 ///
 /// * [`strip_extended_length`]: the `\\?\` / `\\?\UNC\` verbatim prefix
@@ -103,11 +103,11 @@ fn legacy_extended_length(key: &str) -> String {
 ///   the repair is unambiguous, and it is what lets every store accept its
 ///   own pre-#161 records without a rewrite.
 ///
-/// Both path families that reach the samurai machinery go through this:
-/// [`normalize_project`] for project identity (issue #161) and
-/// [`strip_extended_prefix`] for the epic worktree that becomes a launch
-/// working directory (issue #165). They had drifted apart once already — the
-/// rule lives here so they cannot drift again.
+/// Every path family goes through this: [`normalize_project`] for project
+/// identity (issue #161), [`strip_extended_prefix`] for the Work Journal's
+/// paths (issue #165), and the AI runner, the CLI and the Work Journal call it
+/// directly. Those copies had drifted apart once already — the rule lives
+/// here so they cannot drift again.
 pub(crate) fn normalize_extended_path(path: &str) -> String {
     let stripped = strip_extended_length(path);
     match stripped.strip_prefix(r"UNC\") {
@@ -116,11 +116,10 @@ pub(crate) fn normalize_extended_path(path: &str) -> String {
     }
 }
 
-/// The ONE project-identity normalization every samurai surface shares —
-/// audit file names, run-config placement, schedule timers, journal entries,
-/// PR-review records and the command boundary all key the same project on
-/// this string, so it lives in exactly one place (issue #161; the per-module
-/// copies it replaces had already drifted from [`strip_extended_length`]).
+/// The ONE project-identity normalization: the PR-run records key a project
+/// on this string, so it lives in exactly one place (issue #161; the
+/// per-module copies it replaced had already drifted from
+/// [`strip_extended_length`]).
 ///
 /// The rules are [`normalize_extended_path`]'s; this name is the contract
 /// that says a string is a project KEY, not just any path.
@@ -132,18 +131,18 @@ pub(crate) fn normalize_project(project: &str) -> String {
 /// paths (the SessionManager and `WorktreeManager` store them verbatim);
 /// `CreateProcess` rejects that form as a working directory. Strip it, same
 /// as `commands/terminal.rs` / `commands/ai_runner.rs`. On other platforms
-/// the prefix never occurs and this is a no-op. `pub(crate)`: the replicator
-/// (issue #55) resolves session dirs through the same resolver and needs the
-/// identical stripping.
+/// the prefix never occurs and this is a no-op. `pub(crate)`: the Work
+/// Journal strips the project and repository paths it records and
+/// deduplicates with it.
 ///
 /// Issue #165: the strip is [`normalize_extended_path`]'s, not a bare `\\?\`
 /// chop. A worktree canonicalized on a share arrives as
 /// `\\?\UNC\server\share\…`, and dropping only `\\?\` left the RELATIVE
-/// `UNC\server\share\…` — which every consumer here (launch working
-/// directory, handoff resolution, HEAD reads, orphan probes) then resolved
-/// against the process cwd instead of the share. The same call also repairs a
-/// `worktree_path` already persisted in a run config under that mangled
-/// spelling, exactly as #161 did for `project_path`.
+/// `UNC\server\share\…` — which the Samurai consumers of the time (launch
+/// working directory, handoff resolution, HEAD reads, orphan probes) then
+/// resolved against the process cwd instead of the share. The same call also
+/// repairs a path already persisted under that mangled spelling, exactly as
+/// #161 did for `project_path`.
 pub(crate) fn strip_extended_prefix(path: &str) -> String {
     normalize_extended_path(path)
 }

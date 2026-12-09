@@ -87,7 +87,7 @@ export function statusIcon(node: { status: IssueMapStatus }): string {
   return node.status === "closed" ? "" : STATUS_META[node.status].icon;
 }
 
-/** How the boxes are coloured and marked; the modal legend and the export say the same. */
+/** How the boxes are coloured and marked; the saved HTML map prints it under its legend. */
 export const ENCODING_EXPLANATION =
   "Background = who takes it (green agent-ready, red needs-human, blue outside-change, " +
   "yellow anything else, purple epic). Icon = progress (\u{1F528} in progress, \u{1F7E2} ready, " +
@@ -106,7 +106,7 @@ export const HINT =
   "entry to hide or show that type (hidden issues leave the map and the rest close up); each " +
   "shows shown/total.";
 
-/** How the levels are built; the modal footer and the export say the same. */
+/** How the levels are built; the saved HTML map prints it in its footer. */
 export const LEVEL_EXPLANATION =
   "An issue's level is 1 + the highest level among its blockers; Level 0 has no blockers. " +
   "Only GitHub 'blocked by' and a '### Blocked by' section count. Epics sit in the far-left " +

@@ -6,7 +6,7 @@
 //! `work-report_<from>_to_<to>.html` in the report folder, replacing the
 //! same range's earlier file.
 //!
-//! PRD "Supervisor report": Claude returns plain text only (the line
+//! PRD §3.8 "Work Journal" (Report): Claude returns plain text only (the line
 //! contract in [`SYSTEM_PROMPT`], parsed by [`parse_reply`]); every piece of
 //! text is HTML-escaped into the template, so no markup or script from the
 //! journal or the model can reach the file. Empty pages and pages that only

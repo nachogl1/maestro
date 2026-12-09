@@ -17,14 +17,14 @@ What Maestro does today. **Mod** means Ctrl on Windows and Linux, Cmd on a Mac.
 
 ## Projects and terminals
 
-- **Projects as tabs.** Open a folder with **+** in the tab bar (or pass a folder to the `maestro` command line).
-  **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle the tabs; **Mod+Shift+Left/Right** moves one. A hidden project keeps its
+- **Projects as tabs.** Open a folder with **+** in the tab bar. **Ctrl+Tab** and **Ctrl+Shift+Tab** cycle the
+  tabs; **Mod+Shift+Left/Right** moves the project tab that has the keyboard focus. A hidden project keeps its
   terminals running. A multi-repository workspace asks for the repository and branch when you add a terminal.
 - **Two kinds of terminal.** **Mod+T** adds a terminal card with the cursor in its name box; pick **Claude Code** or a
   **plain shell** and press **Enter**. A terminal can run in its own git worktree, so agents never edit the same
   checkout.
-- **Terminal shortcuts.** **Alt+R** renames, **Alt+W** closes (after asking), **Alt+Shift+P** pins a terminal so it
-  stays in view while you look at another project, **Alt+Shift+F** flags it yellow.
+- **Terminal shortcuts.** **Alt+R** renames, **Alt+W** closes (after asking), **Alt+Shift+P** pins a zoomed-in or
+  eagle-view terminal so it stays in view while you look at another project, **Alt+Shift+F** flags it yellow.
 - **Quick actions.** Buttons under each terminal (Run App, Commit & Push, Fix Errors, Lint & Format, or your own)
   send a ready-made prompt to its agent.
 - **Scratch projects.** From eagle view's new-terminal list you can create a throwaway project folder, see every
@@ -49,8 +49,8 @@ What Maestro does today. **Mod** means Ctrl on Windows and Linux, Cmd on a Mac.
 - **Attention cues.** A waiting terminal and its pill glow red. An optional beep (off by default) sounds when a
   terminal needs you.
 - **Context alert.** When a Claude terminal's context use passes the alert percent (35 % by default, set in
-  Settings), its header shows a red "Context threshold reached" pill and its frame and project tab blink red. The
-  alert stops after `/clear` or when Claude compacts the conversation.
+  Settings), its header shows a small red warning icon (hover text "Context threshold reached") and its frame and
+  project tab blink red. The alert stops after `/clear` or when Claude compacts the conversation.
 - **Usage bar.** The bottom of the window shows your Claude account's usage limits, read with the Claude Code
   sign-in already on your computer.
 
@@ -66,10 +66,9 @@ What Maestro does today. **Mod** means Ctrl on Windows and Linux, Cmd on a Mac.
 
 - **Injector (Alt+4)** sends one message to every running terminal you tick, across projects, and tells you which
   sends failed. A terminal that received a message shows an amber message icon on its header until you click it.
-- **Triggers** send a message when a terminal's context reaches a percent you choose, to that terminal or to every
-  terminal the trigger watches. They can watch every terminal, including new ones, keep working with the panel
-  closed, and come back after a restart. A **History** list shows every firing of the last week and whether it
-  arrived.
+- **Triggers** send a message when a terminal's context reaches a percent you choose, only to the terminal that
+  reached it. They can watch every terminal, including new ones, keep working with the panel closed, and come back
+  after a restart. A **History** list shows every firing of the last week and whether it arrived.
 - **Conclave (Alt+C)** asks the Claude agents you tick to talk to each other, say which files, worktrees and ports
   they use, and agree who uses what.
 
@@ -78,8 +77,9 @@ What Maestro does today. **Mod** means Ctrl on Windows and Linux, Cmd on a Mac.
 Every panel opens from the icon strip on the far left. Several can sit side by side, each resizable, and they come
 back after a restart.
 
-- **History (Alt+1)**: your Claude conversations per project and worktree, newest first, each with an AI-written
-  name and summary. Search them and resume any one in its own folder.
+- **History (Alt+1)**: your Claude conversations per project and worktree, newest first, each under its title or
+  first prompt, or an AI-written name and summary once you allow them. Search them and resume any one in its own
+  folder.
 - **Files**: the focused terminal's folder as a tree; text files preview read-only, and any file can be opened or
   its path copied.
 - **Git (Mod+2)**: a commit graph with changed files; branches and worktrees (create, rename, delete, check out,
@@ -88,15 +88,17 @@ back after a restart.
 - **Notes (Mod+5)**: tabs of rich markdown notes, kept across restarts.
 - **Work Journal**: see below.
 - **Injector (Alt+4)**: messages and triggers, see above.
-- **Workshop**: a weekly Claude Code `/insights` report with its run history.
-- **Infra (Alt+2)**: Claude Code plugins, skills, a plugin marketplace, `CLAUDE.md` files and MCP servers per
-  project. Edits go to Claude Code's own configuration files; only the entry you change is touched, and the first
-  write makes a backup copy.
+- **Workshop**: a weekly Claude Code `/insights` report with its run history, off until you allow it.
+- **Infra (Alt+2)**: Claude Code plugins, skills, `CLAUDE.md` files and MCP servers per project. Plugins are
+  installed with Claude Code itself; Infra lists them. Edits go to Claude Code's own configuration files; only the
+  entry you change is touched, and the first write makes a backup copy.
 - **Settings (Alt+3)**: opens the Settings dialog and lists the running agents.
 
 ## GitHub and the issue map
 
-- A badge in the top bar counts the review requests and issues assigned to you.
+- The **PRs** pill in the top bar shows how many pull requests are open across your open projects, and is hidden
+  when none is. Click it to step from projects to their pull requests (the ones waiting for your review first) to
+  one pull request's details, with a button that opens it on GitHub.
 - The **PROJECTS** pill shows, per open project, how many open issues carry each label, and lists them.
 - The **issue map (Alt+M)** opens in its own window: a project's GitHub issues in columns by level, so you see what
   blocks what. Filter by label, progress or assignee, search by number or words, click an issue to trace its chain
@@ -126,5 +128,6 @@ Turn it on at first start or in **Settings → Work Journal**.
 
 ## Settings
 
-Appearance (dark or light theme), Features, Notifications, Updates, Terminal, AI command lines, Scratch projects,
-Work Journal, Keyboard shortcuts (every shortcut in one list) and Changelog (what changed, newest first).
+Appearance (dark or light theme), Features, Notifications, Updates, Privacy (switches for the usage bar, the Workshop
+and History summaries), Terminal, AI command lines, Scratch projects, Work Journal, Keyboard shortcuts (every
+shortcut in one list) and Changelog (what changed, newest first).

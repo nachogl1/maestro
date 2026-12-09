@@ -29,7 +29,7 @@ export interface RepositoryInfo {
 }
 
 /**
- * Represents a single open project tab in the workspace sidebar.
+ * Represents a single open project tab in the project-tab row.
  *
  * @property id - Random UUID generated on creation; stable across persisted sessions.
  * @property projectPath - Absolute filesystem path; used as the dedup key in `openProject`.
@@ -54,7 +54,7 @@ export type WorkspaceTab = {
   worktreeBasePath: string | null;
 };
 
-/** Read-only slice of the workspace store; persisted to disk via Zustand `persist`. */
+/** Read-only slice of the workspace store; only `tabs` is persisted via Zustand `persist`. */
 type WorkspaceState = {
   tabs: WorkspaceTab[];
   /**
@@ -90,7 +90,7 @@ type WorkspaceActions = {
   updateRepositories: (tabId: string, repositories: RepositoryInfo[]) => void;
   /** Set or clear a custom worktree base path for a project tab. */
   setWorktreeBasePath: (tabId: string, path: string | null) => void;
-  /** Reorder tabs by moving activeId to overId's position. Used by drag-and-drop. */
+  /** Swap the activeId and overId tabs; the rest stay put. Used by drag-and-drop. */
   reorderTabs: (activeId: string, overId: string) => void;
   /** Move a tab one position left or right. Used by keyboard shortcut. */
   moveTab: (tabId: string, direction: "left" | "right") => void;

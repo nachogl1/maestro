@@ -1,6 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type ClaudeSessionInfo, listClaudeSessions } from "@/lib/terminal";
+import { ask } from "@tauri-apps/plugin-dialog";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type ClaudeSessionInfo, deleteClaudeSession, listClaudeSessions } from "@/lib/terminal";
+import { stubDialogPluginWindowConfirm } from "@/test/dialogPluginConfirm";
 import { PreLaunchCard, type SessionSlot } from "../PreLaunchCard";
 
 vi.mock("@/lib/terminal", () => ({
@@ -465,6 +467,62 @@ describe("PreLaunchCard resume session search", () => {
 
     expect(input.value).toBe("");
     expect(screen.getByText("Prompt 1")).toBeInTheDocument();
+  });
+
+  describe("delete session question", () => {
+    let restoreConfirm: () => void;
+
+    beforeEach(() => {
+      vi.mocked(ask).mockReset();
+      restoreConfirm = stubDialogPluginWindowConfirm();
+      vi.mocked(listClaudeSessions).mockResolvedValueOnce({
+        sessions: [makeSession({ first_prompt: "Draft the release notes" })],
+        total_found: 1,
+        truncated: false,
+        unreadable: 0,
+      });
+    });
+
+    afterEach(() => {
+      restoreConfirm();
+    });
+
+    it.each([
+      ["answers no", () => vi.mocked(ask).mockResolvedValue(false)],
+      [
+        "closes the question with an error",
+        () => vi.mocked(ask).mockRejectedValue(new Error("failed")),
+      ],
+    ])("keeps the transcript when the person %s", async (_label, answer) => {
+      answer();
+      render(<PreLaunchCard {...defaultProps} />);
+      await screen.findByText("Draft the release notes");
+
+      fireEvent.click(screen.getByTitle("Delete session"));
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(deleteClaudeSession).not.toHaveBeenCalled();
+      expect(screen.getByText("Draft the release notes")).toBeInTheDocument();
+      expect(ask).toHaveBeenCalledWith(
+        expect.stringContaining("Draft the release notes"),
+        expect.objectContaining({ kind: "warning" }),
+      );
+    });
+
+    it("deletes the transcript when the person answers yes", async () => {
+      vi.mocked(ask).mockResolvedValue(true);
+      render(<PreLaunchCard {...defaultProps} />);
+      await screen.findByText("Draft the release notes");
+
+      fireEvent.click(screen.getByTitle("Delete session"));
+
+      await waitFor(() =>
+        expect(screen.queryByText("Draft the release notes")).not.toBeInTheDocument(),
+      );
+      expect(deleteClaudeSession).toHaveBeenCalledWith("/tmp/test-repo", "session-1");
+    });
   });
 });
 

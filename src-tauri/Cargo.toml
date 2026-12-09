@@ -12,13 +12,6 @@ rust-version = "1.89"
 name = "maestro_lib"
 crate-type = ["lib"]
 
-[features]
-default = ["auto-backend"]
-# Automatically select the best backend for the platform
-auto-backend = []
-# Force xterm.js passthrough on all platforms
-xterm-only = []
-
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
@@ -35,7 +28,7 @@ tauri-plugin-notification = "2"
 serde = { version = "1", features = ["derive"] }
 # preserve_order: edits to user-owned config files (~/.claude.json, .mcp.json)
 # must not reorder the untouched keys of those files
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
 portable-pty = "0.9"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "process", "fs"] }
 libc = "0.2"

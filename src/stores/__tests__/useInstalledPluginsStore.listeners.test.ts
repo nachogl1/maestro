@@ -9,25 +9,20 @@ const { listenMock, unlistenMocks } = vi.hoisted(() => ({
 vi.mock("@tauri-apps/api/event", () => ({
   listen: listenMock,
 }));
-vi.mock("@/lib/marketplace", () => ({
-  addMarketplaceSource: vi.fn(),
-  getAvailablePlugins: vi.fn().mockResolvedValue([]),
+vi.mock("@/lib/installedPlugins", () => ({
   getInstalledPlugins: vi.fn().mockResolvedValue([]),
-  getMarketplaceSources: vi.fn().mockResolvedValue([]),
-  installMarketplacePlugin: vi.fn(),
-  loadMarketplaceData: vi.fn().mockResolvedValue(undefined),
-  refreshAllMarketplaces: vi.fn(),
-  refreshMarketplace: vi.fn(),
-  removeMarketplaceSource: vi.fn(),
-  toggleMarketplaceSource: vi.fn(),
+  loadInstalledPlugins: vi.fn().mockResolvedValue(undefined),
   uninstallPlugin: vi.fn(),
 }));
 
-import { stopMarketplaceListeners, useMarketplaceStore } from "../useMarketplaceStore";
+import {
+  stopInstalledPluginsListeners,
+  useInstalledPluginsStore,
+} from "../useInstalledPluginsStore";
 
-describe("useMarketplaceStore event listeners", () => {
+describe("useInstalledPluginsStore event listeners", () => {
   beforeEach(() => {
-    stopMarketplaceListeners();
+    stopInstalledPluginsListeners();
     listenMock.mockReset();
     unlistenMocks.length = 0;
     listenMock.mockImplementation(() => {
@@ -38,17 +33,17 @@ describe("useMarketplaceStore event listeners", () => {
   });
 
   it("attaches the listeners only once when initialize runs twice", async () => {
-    await useMarketplaceStore.getState().initialize();
-    await useMarketplaceStore.getState().initialize();
+    await useInstalledPluginsStore.getState().initialize();
+    await useInstalledPluginsStore.getState().initialize();
 
-    expect(listenMock).toHaveBeenCalledTimes(3);
+    expect(listenMock).toHaveBeenCalledTimes(1);
   });
 
   it("unregisters every listener on stop", async () => {
-    await useMarketplaceStore.getState().initialize();
-    expect(unlistenMocks).toHaveLength(3);
+    await useInstalledPluginsStore.getState().initialize();
+    expect(unlistenMocks).toHaveLength(1);
 
-    stopMarketplaceListeners();
+    stopInstalledPluginsListeners();
 
     for (const unlisten of unlistenMocks) {
       expect(unlisten).toHaveBeenCalledTimes(1);
@@ -56,18 +51,18 @@ describe("useMarketplaceStore event listeners", () => {
   });
 
   it("re-attaches after a stop", async () => {
-    await useMarketplaceStore.getState().initialize();
-    stopMarketplaceListeners();
-    await useMarketplaceStore.getState().initialize();
+    await useInstalledPluginsStore.getState().initialize();
+    stopInstalledPluginsListeners();
+    await useInstalledPluginsStore.getState().initialize();
 
-    expect(listenMock).toHaveBeenCalledTimes(6);
+    expect(listenMock).toHaveBeenCalledTimes(2);
   });
 
   it("unregisters listeners that resolve after stop was called", async () => {
-    const pending = useMarketplaceStore.getState().initialize();
+    const pending = useInstalledPluginsStore.getState().initialize();
     // initialize awaits data loading before subscribing; wait until listen() fired.
-    await vi.waitFor(() => expect(listenMock).toHaveBeenCalledTimes(3));
-    stopMarketplaceListeners();
+    await vi.waitFor(() => expect(listenMock).toHaveBeenCalledTimes(1));
+    stopInstalledPluginsListeners();
     await pending;
 
     for (const unlisten of unlistenMocks) {

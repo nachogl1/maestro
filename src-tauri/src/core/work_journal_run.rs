@@ -3,7 +3,7 @@
 //! now", a headless `claude -p` turns the window's activity into one-line
 //! candidates and stores them as pending in the temporary activity file.
 //!
-//! PRD "Candidates": the run is given, per date, that date's activity, its
+//! The run is given, per date, that date's activity, its
 //! page text and its pending and rejected candidates (same-day duplicate
 //! removal only, never older pages). The reply contract is one candidate per
 //! line, `HH:MM - action | source | project`, parsed strictly (issue #498 added
@@ -1660,6 +1660,9 @@ pub fn reopen_runs() {
 /// Ends `pid` and every process it started: `taskkill /T /F` with a hidden
 /// console on Windows (the `process_manager` precedent). Elsewhere nothing
 /// more is done; the caller's own kill of the child stays the whole job.
+/// Returns once the processes under `pid` are gone (at most [`KILL_WAIT`]):
+/// `taskkill` only asks Windows to end them, and they can still be listed
+/// for a moment after it reports success.
 /// Limitation: once the child has exited and been reaped (say `claude` quit
 /// while a helper still holds its stdout), its id is gone and helpers left
 /// behind cannot be found this way.
@@ -1667,6 +1670,8 @@ async fn kill_process_tree(pid: u32) {
     #[cfg(windows)]
     {
         use crate::core::windows_process::TokioCommandExt;
+        // Listed before the kill: afterwards the tree can no longer be walked.
+        let descendants = descendants_of(pid);
         let mut cmd = tokio::process::Command::new("taskkill");
         cmd.args(["/PID", &pid.to_string(), "/T", "/F"])
             .hide_console_window()
@@ -1676,9 +1681,63 @@ async fn kill_process_tree(pid: u32) {
             Ok(Err(e)) => log::warn!("Work journal: could not run taskkill for {pid}: {e}"),
             Err(_) => log::warn!("Work journal: taskkill for {pid} did not finish"),
         }
+        wait_until_gone(&descendants).await;
     }
     #[cfg(not(windows))]
     let _ = pid;
+}
+
+/// A process told apart from a later one that reuses its id.
+#[cfg(windows)]
+type ProcessStamp = (sysinfo::Pid, u64);
+
+/// Every process under `pid` (not `pid` itself, which the caller reaps),
+/// each with its start time. A process counts as a child only when it
+/// started no earlier than its parent, so one whose recorded parent id
+/// now belongs to a newer process is left out.
+#[cfg(windows)]
+fn descendants_of(pid: u32) -> Vec<ProcessStamp> {
+    use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+    let mut sys = System::new();
+    sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::new());
+    let root = Pid::from_u32(pid);
+    let Some(root_start) = sys.process(root).map(|p| p.start_time()) else {
+        return Vec::new();
+    };
+    let mut tree = vec![(root, root_start)];
+    let mut next = 0;
+    while let Some(&(parent, parent_start)) = tree.get(next) {
+        for (child, process) in sys.processes() {
+            let is_new = !tree.iter().any(|(known, _)| known == child);
+            if is_new && process.parent() == Some(parent) && process.start_time() >= parent_start {
+                tree.push((*child, process.start_time()));
+            }
+        }
+        next += 1;
+    }
+    tree.split_off(1)
+}
+
+/// Waits until none of `processes` is running any more, at most [`KILL_WAIT`].
+#[cfg(windows)]
+async fn wait_until_gone(processes: &[ProcessStamp]) {
+    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
+    let deadline = tokio::time::Instant::now() + KILL_WAIT;
+    let mut sys = System::new();
+    loop {
+        sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::new());
+        let running = processes
+            .iter()
+            .any(|(pid, start)| sys.process(*pid).is_some_and(|p| p.start_time() == *start));
+        if !running {
+            return;
+        }
+        if tokio::time::Instant::now() >= deadline {
+            log::warn!("Work journal: processes of a killed run were still running");
+            return;
+        }
+        tokio::time::sleep(KILL_POLL).await;
+    }
 }
 
 /// Starts `program` from the temp dir with piped stdio, a hidden console on
@@ -1804,6 +1863,10 @@ const TIMEOUT_ERROR: &str = "claude did not answer within";
 
 /// How long a killed child is waited for before giving up on reaping it.
 const KILL_WAIT: Duration = Duration::from_secs(5);
+
+/// How often a killed tree is checked while waiting for it to end.
+#[cfg(windows)]
+const KILL_POLL: Duration = Duration::from_millis(50);
 
 /// Reads a pipe to its end (nothing when the pipe is absent).
 async fn read_all(pipe: Option<impl AsyncRead + Unpin>) -> std::io::Result<Vec<u8>> {
@@ -2156,7 +2219,7 @@ async fn run_date<S: RunSources>(
 mod tests {
     use super::*;
 
-    /// Granola's official MCP server, the URL the PRD's setup command adds.
+    /// Granola's official MCP server URL.
     const GRANOLA_URL: &str = "https://mcp.granola.ai/mcp";
     use crate::core::work_journal::{PageOrigin, WorkJournalPage};
     use crate::core::work_journal_activity::CandidateState;
@@ -4540,8 +4603,9 @@ mod tests {
             .expect("a close made before the wait is still seen");
     }
 
-    /// The real tree kill on Windows: `cmd` starts `ping`, and after the
-    /// timeout neither is left running.
+    /// The real tree kill on Windows: `cmd` starts `ping`, and once the
+    /// timed-out run returns, none of its children (`ping` and the console
+    /// host `conhost`) is left running.
     #[cfg(windows)]
     #[tokio::test]
     async fn test_a_timed_out_run_leaves_no_child_process_on_windows() {
@@ -4550,6 +4614,10 @@ mod tests {
             .iter()
             .map(|a| a.to_string())
             .collect();
+        let is_ping = |sys: &System, pid: &Pid| {
+            sys.process(*pid)
+                .is_some_and(|p| p.name().eq_ignore_ascii_case("ping.exe"))
+        };
         let mut child = spawn_process("cmd", &args).unwrap();
         let root = Pid::from_u32(child.id().unwrap());
         let mut sys = System::new();
@@ -4566,12 +4634,16 @@ mod tests {
                 .filter(|(_, p)| p.parent() == Some(root))
                 .map(|(pid, _)| *pid)
                 .collect();
-            if !children.is_empty() {
+            // `conhost` starts first; wait for `ping` itself.
+            if children.iter().any(|pid| is_ping(&sys, pid)) {
                 break;
             }
             tokio::time::sleep(Duration::from_millis(50)).await;
         }
-        assert!(!children.is_empty(), "cmd never started ping");
+        assert!(
+            children.iter().any(|pid| is_ping(&sys, pid)),
+            "cmd never started ping"
+        );
         let err = exchange(&mut child, "", Duration::from_secs(1), true)
             .await
             .unwrap_err();

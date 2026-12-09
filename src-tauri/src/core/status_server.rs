@@ -49,8 +49,8 @@ const NOTIFICATION_SHIELD_WINDOW: Duration = Duration::from_secs(2);
 
 /// The issue #109 window rule, pure for the table test: may a PreToolUse
 /// `Working` overwrite the status, given when the session's last
-/// Notification (`NeedsInput`) fired? Strict boundary (`>`), matching every
-/// samurai timeout.
+/// Notification (`NeedsInput`) fired? Strict boundary (`>`): exactly two
+/// seconds still shields.
 fn pre_tool_may_downgrade(notified_at: Option<Instant>, now: Instant) -> bool {
     match notified_at {
         None => true,
@@ -1007,7 +1007,8 @@ async fn handle_hook_notification(
 /// Handle the UserPromptSubmit hook callback.
 ///
 /// Fires the moment a prompt is submitted to the CLI — typed by the human or
-/// injected by Maestro (samurai launches type the brief into the PTY). This
+/// injected by Maestro (the Injector and a launch's initial prompt type into
+/// the PTY). This
 /// is the authoritative "a turn started, the agent is working" signal: it
 /// replaces the old reliance on the PTY-output heuristic (≥500ms of output)
 /// and, crucially, it is the only signal that moves a session out of a

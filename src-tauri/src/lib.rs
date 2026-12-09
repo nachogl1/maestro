@@ -24,7 +24,7 @@ fn take_pending_cli_path(state: State<'_, PendingCliPath>) -> Option<String> {
     state.0.lock().ok().and_then(|mut g| g.take())
 }
 
-use core::marketplace_manager::MarketplaceManager;
+use core::installed_plugins_manager::InstalledPluginsManager;
 use core::mcp_manager::McpManager;
 use core::plugin_manager::PluginManager;
 use core::session_manager::SessionManager;
@@ -69,11 +69,6 @@ fn undo_quit() {
     crate::core::work_journal_run::reopen_runs();
 }
 
-/// Entry point for the Tauri application.
-///
-/// Registers plugins (store, dialog), injects shared state (ProcessManager,
-/// SessionManager, WorktreeManager), verifies git availability at startup
-/// (non-fatal -- logs an error but does not abort), and mounts all IPC
 /// The log level the file/stdout logger runs at. `RUST_LOG` still overrides
 /// it, as it did under `env_logger`, but only as a bare level name (`debug`,
 /// `trace`, …) — the per-module filter syntax is not carried over, since
@@ -85,7 +80,13 @@ fn log_level_from_env() -> log::LevelFilter {
         .unwrap_or(log::LevelFilter::Info)
 }
 
-/// command handlers for the terminal, git, and session subsystems.
+/// Entry point for the Tauri application.
+///
+/// Registers plugins (logging, single-instance, store, dialog, updater and
+/// more), injects shared state (ProcessManager, SessionManager,
+/// WorktreeManager and the other managers), and mounts all IPC command
+/// handlers. It deliberately does not check git availability at startup (see
+/// the note after this function).
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // Windows: an MSI-updater relaunch also hands the app RedirectionGuard,
@@ -125,11 +126,11 @@ pub fn run() {
                 ))
                 .level(log_level_from_env())
                 .max_file_size(10 * 1024 * 1024)
-                // Three files of history: long enough to cover an overnight
-                // autonomous run, bounded enough to never need a sweep.
+                // Three files of history: long enough to cover a long working
+                // session, bounded enough to never need a sweep.
                 .rotation_strategy(tauri_plugin_log::RotationStrategy::KeepSome(3))
-                // Timestamps must line up with what the user sees in the
-                // audit panel and in their own terminal.
+                // Timestamps must line up with what the user sees in their
+                // own terminal.
                 .timezone_strategy(tauri_plugin_log::TimezoneStrategy::UseLocal)
                 .build(),
         )
@@ -342,14 +343,13 @@ pub fn run() {
                     });
             }
         })
-        .manage(MarketplaceManager::new())
+        .manage(InstalledPluginsManager::default())
         .manage(McpManager::new())
         .manage(PluginManager::new())
         .manage(ProcessManager::new())
         .manage(SessionManager::new())
         .manage(WorktreeManager::new())
         .manage(commands::system::SystemMetricsState::new())
-        .manage(commands::processes::ProcessScanState::new())
         .setup(setup::run_setup)
         .invoke_handler(tauri::generate_handler![
             // PTY commands (existing)
@@ -373,7 +373,6 @@ pub fn run() {
             commands::git::git_branches,
             commands::git::git_current_branch,
             commands::git::git_worktree_list,
-            commands::git::git_worktree_add,
             commands::git::git_worktree_remove,
             commands::git::git_worktrees_status,
             commands::git::git_discard_file,
@@ -445,14 +444,11 @@ pub fn run() {
             // Worktree commands
             commands::worktree::prepare_session_worktree,
             commands::worktree::cleanup_session_worktree,
-            commands::worktree::get_default_worktree_base_dir,
             commands::worktree::has_managed_worktree,
             // MCP commands
             commands::mcp::get_project_mcp_servers,
             commands::mcp::refresh_project_mcp_servers,
-            commands::mcp::get_session_mcp_servers,
             commands::mcp::set_session_mcp_servers,
-            commands::mcp::get_session_mcp_count,
             commands::mcp::save_project_mcp_defaults,
             commands::mcp::load_project_mcp_defaults,
             commands::mcp::add_mcp_project,
@@ -469,9 +465,7 @@ pub fn run() {
             // Plugin commands
             commands::plugin::get_project_plugins,
             commands::plugin::refresh_project_plugins,
-            commands::plugin::get_session_skills,
             commands::plugin::set_session_skills,
-            commands::plugin::get_session_plugins,
             commands::plugin::set_session_plugins,
             commands::plugin::get_session_skills_count,
             commands::plugin::get_session_plugins_count,
@@ -485,48 +479,26 @@ pub fn run() {
             commands::plugin::delete_plugin,
             commands::plugin::save_branch_config,
             commands::plugin::load_branch_config,
-            // Marketplace commands
-            commands::marketplace::load_marketplace_data,
-            commands::marketplace::get_marketplace_sources,
-            commands::marketplace::add_marketplace_source,
-            commands::marketplace::remove_marketplace_source,
-            commands::marketplace::toggle_marketplace_source,
-            commands::marketplace::refresh_marketplace,
-            commands::marketplace::refresh_all_marketplaces,
-            commands::marketplace::get_available_plugins,
-            commands::marketplace::get_installed_plugins,
-            commands::marketplace::install_marketplace_plugin,
-            commands::marketplace::uninstall_plugin,
-            commands::marketplace::is_marketplace_plugin_installed,
-            commands::marketplace::get_session_marketplace_config,
-            commands::marketplace::set_marketplace_plugin_enabled,
-            commands::marketplace::clear_session_marketplace_config,
+            // Installed-plugin commands
+            commands::installed_plugins::load_installed_plugins,
+            commands::installed_plugins::get_installed_plugins,
+            commands::installed_plugins::uninstall_plugin,
             // ClaudeMd commands
-            commands::claudemd::check_claude_md,
-            commands::claudemd::read_claude_md,
-            commands::claudemd::write_claude_md,
             commands::claudemd::list_context_docs,
             commands::claudemd::read_context_doc,
             commands::claudemd::write_context_doc,
             // Font detection commands
             commands::fonts::get_available_fonts,
-            commands::fonts::check_font_available,
             // Usage tracking commands
             commands::usage::get_claude_usage,
             commands::usage::get_claude_account,
             // System metrics
             commands::system::get_system_metrics,
             commands::permissions::check_full_disk_access,
-            // Dev process / container visibility (Processes sidebar section)
-            commands::processes::list_dev_processes,
-            commands::processes::kill_process_tree,
-            commands::processes::list_docker_containers,
-            commands::processes::stop_docker_container,
             // GitHub commands
             commands::github::github_auth_status,
             commands::github::github_list_prs,
             commands::github::github_get_pr,
-            commands::github::github_pr_for_branch,
             commands::github::github_create_pr,
             commands::github::github_list_issues,
             commands::github::github_issue_links,

@@ -20,7 +20,7 @@ export function IdleLandingView({ onAdd }: IdleLandingViewProps) {
         <p className="text-xs text-maestro-muted/50">Using current branch</p>
       </div>
 
-      {/* Centered blue + button */}
+      {/* Centered red-accent + button */}
       <button
         type="button"
         onClick={onAdd}

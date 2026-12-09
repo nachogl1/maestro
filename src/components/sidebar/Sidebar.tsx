@@ -65,7 +65,7 @@ export function SettingsPanelContent({
   );
 }
 
-/* ── 0. Agents ── */
+/* ── Agents ── */
 
 /**
  * Live hierarchical view of every running agent across all open projects:
@@ -262,7 +262,7 @@ function AgentsSection({
   );
 }
 
-/* ── 7. Settings ── */
+/* ── Settings ── */
 
 function SettingsLauncherSection({
   theme,
@@ -301,7 +301,7 @@ function SettingsLauncherSection({
   );
 }
 
-/* ── 8. Stop All ── */
+/* ── Stop All ── */
 
 function StopAllSection({
   launchedCount = 0,

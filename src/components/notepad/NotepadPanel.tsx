@@ -1,17 +1,18 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import { Plus, Trash2, X } from "lucide-react";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NotesEditor } from "@/components/notepad/NotesEditor";
 import { useNotesStore } from "@/stores/useNotesStore";
 
 /**
- * Right-pane Notepad view. Shows a horizontal strip of note tabs and, for the
+ * Notes panel view. Shows a horizontal strip of note tabs and, for the
  * active note, an in-place WYSIWYG markdown editor — formatting renders where
  * you type, no separate preview pane.
  *
  * Notes are fully user-managed: created via the "New" button, deleted via the
  * X — nothing is auto-created or auto-removed behind the user's back.
  *
- * Layout note: this lives inside the `UtilityPanel`'s flex column, so it
+ * Layout note: this lives inside the `PanelFrame`'s flex column, so it
  * fills the remaining height under the panel header without needing fixed
  * sizing.
  */
@@ -169,13 +170,17 @@ export function NotepadPanel() {
     flushTimerRef.current = setTimeout(flushPending, 400);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (suppressClickRef.current) return;
     flushPending();
     // Notes can contain useful content — confirm before nuking.
     const note = notes.find((n) => n.id === id);
     const title = note?.title ?? "this note";
-    if (!window.confirm(`Delete "${title}"? Its content will be lost.`)) return;
+    const confirmed = await ask(`Delete "${title}"? Its content will be lost.`, {
+      title: "Delete Note",
+      kind: "warning",
+    }).catch(() => false);
+    if (!confirmed) return;
     deleteNote(id);
   };
 

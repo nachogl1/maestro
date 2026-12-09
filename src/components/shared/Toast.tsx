@@ -8,12 +8,12 @@ interface ToastProps {
   /** Accent for the left border + dot (e.g. a project color). */
   accentColor?: string;
   /**
-   * What happened, in two or three words ("Review requested", "Memory").
+   * What happened, in two or three words ("Review requested", "Issue assigned").
    * Rendered small and uppercase above the subject: the reader answers
    * "what is this?" before reading anything else.
    */
   kicker: string;
-  /** The subject itself — the PR/issue, the file, the process. One line. */
+  /** The subject itself — the PR or issue. One line. */
   title: string;
   /** Optional supporting line: where it is, or why it was raised. */
   detail?: string;

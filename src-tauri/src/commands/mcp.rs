@@ -66,21 +66,6 @@ pub async fn refresh_project_mcp_servers(
     Ok(state.refresh_project_servers(&canonical))
 }
 
-/// Gets the enabled MCP server names for a specific session.
-///
-/// If not explicitly set, returns all available servers as enabled.
-#[tauri::command]
-pub async fn get_session_mcp_servers(
-    state: State<'_, McpManager>,
-    project_path: String,
-    session_id: u32,
-) -> Result<Vec<String>, String> {
-    let canonical = canonical_key(&project_path)
-        .map_err(|e| format!("Invalid project path '{}': {}", project_path, e))?;
-
-    Ok(state.get_session_enabled(&canonical, session_id))
-}
-
 /// Sets the enabled MCP server names for a specific session.
 #[tauri::command]
 pub async fn set_session_mcp_servers(
@@ -94,19 +79,6 @@ pub async fn set_session_mcp_servers(
 
     state.set_session_enabled(&canonical, session_id, enabled);
     Ok(())
-}
-
-/// Returns the count of enabled MCP servers for a session.
-#[tauri::command]
-pub async fn get_session_mcp_count(
-    state: State<'_, McpManager>,
-    project_path: String,
-    session_id: u32,
-) -> Result<usize, String> {
-    let canonical = canonical_key(&project_path)
-        .map_err(|e| format!("Invalid project path '{}': {}", project_path, e))?;
-
-    Ok(state.get_enabled_count(&canonical, session_id))
 }
 
 /// Saves the default enabled MCP servers for a project.
@@ -209,7 +181,7 @@ pub async fn write_session_mcp_config(
     let instance_id = status_server.instance_id();
 
     // Get full server configs for enabled discovered servers. Servers the
-    // user disabled for this project in the sidebar (Claude Code's native
+    // user disabled for this project in the Infra panel (Claude Code's native
     // disable lists in ~/.claude.json) are excluded even if the session slot
     // still has them ticked — copying them into the session .mcp.json would
     // sidestep the very list the toggle wrote.

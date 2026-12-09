@@ -117,8 +117,15 @@ git clone https://github.com/nachogl1/maestro.git
 cd maestro
 ```
 
-Or download the ZIP from the [repository page](https://github.com/nachogl1/maestro) (**Code → Download ZIP**)
-and open a terminal in the unzipped folder.
+The clone starts on the development branch, which holds work not yet released, so switch to the release branch
+`main` before you build:
+
+```bash
+git checkout main
+```
+
+Or download the ZIP from the [repository page](https://github.com/nachogl1/maestro): pick the `main` branch first,
+then **Code → Download ZIP**, and open a terminal in the unzipped folder.
 
 ### 3. Build
 
@@ -138,7 +145,7 @@ The packages are in `target/release/bundle/` inside the Maestro folder. Install 
 that suits your system, then open **Maestro** from your app launcher.
 
 There is no Linux release, so a self-built Maestro gets no in-app updates: to update, run `git pull` in the folder
-and repeat steps 3 and 4.
+(still on `main`), or download the ZIP of `main` again, and repeat steps 3 and 4.
 
 ---
 

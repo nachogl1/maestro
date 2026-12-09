@@ -1,3 +1,4 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import { AlertCircle, GitFork, Loader2, Terminal } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -16,7 +17,6 @@ import { RepoRail } from "./RepoRail";
 
 interface GitGraphPanelProps {
   open: boolean;
-  onClose: () => void;
   repoPath: string | null;
   currentBranch: string | null;
   repositories: RepositoryInfo[];
@@ -37,7 +37,6 @@ interface GitGraphPanelProps {
 
 export function GitGraphPanel({
   open,
-  onClose: _onClose,
   repoPath,
   currentBranch,
   repositories,
@@ -203,8 +202,11 @@ export function GitGraphPanel({
     async (commitHash: string) => {
       if (!repoPath) return;
 
-      const confirm = window.confirm("This will checkout a detached HEAD. Continue?");
-      if (!confirm) return;
+      const confirmed = await ask("This will checkout a detached HEAD. Continue?", {
+        title: "Checkout Commit",
+        kind: "warning",
+      }).catch(() => false);
+      if (!confirmed) return;
 
       try {
         await checkoutBranch(repoPath, commitHash);

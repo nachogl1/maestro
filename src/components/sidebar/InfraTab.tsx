@@ -1,3 +1,4 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import {
   AlertTriangle,
   Check,
@@ -10,7 +11,6 @@ import {
   Loader2,
   Package,
   Plus,
-  PlusCircle,
   Power,
   RefreshCw,
   Server,
@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ContextDocEditorModal } from "@/components/claudemd";
-import { MarketplaceBrowser } from "@/components/marketplace";
 import { McpServerEditorModal } from "@/components/mcp";
 import { type ContextDoc, listContextDocs, readContextDoc } from "@/lib/claudemd";
 import type { McpConnector, McpCustomServer, McpManagedServer } from "@/lib/mcp";
@@ -28,14 +27,14 @@ import { normalizePath, samePath } from "@/lib/path";
 import type { PluginConfig, SkillConfig, SkillSource } from "@/lib/plugins";
 import { projectColorFor } from "@/lib/projectColor";
 import { useProjectColors } from "@/lib/useProjectColors";
-import { useMarketplaceStore } from "@/stores/useMarketplaceStore";
+import { useInstalledPluginsStore } from "@/stores/useInstalledPluginsStore";
 import { useMcpStore } from "@/stores/useMcpStore";
 import { usePluginStore } from "@/stores/usePluginStore";
 import { useWorkspaceStore, type WorkspaceTab } from "@/stores/useWorkspaceStore";
 import { cardClass, divider, SectionHeader } from "./sectionChrome";
 
 /* ================================================================ */
-/*  INFRA TAB                                                        */
+/*  INFRA PANEL                                                      */
 /* ================================================================ */
 
 /** One Infra group: the first tab opened on a project folder, active when any of its tabs is. */
@@ -60,16 +59,17 @@ function dedupeProjects(tabs: WorkspaceTab[]): InfraProject[] {
 }
 
 /**
- * Infra tab: one collapsible group per open project, so every project's MCP
+ * Infra panel: one collapsible group per open project, so every project's MCP
  * servers, plugins & skills and context docs can be managed from one place
- * without switching tabs. A group the user has not toggled follows the active
- * tab (expanded for the active project, collapsed for the others).
+ * without switching project tabs. A group the user has not toggled follows the
+ * active project tab (expanded for the active project, collapsed for the
+ * others).
  */
 export function InfraTab() {
   const tabs = useWorkspaceStore((s) => s.tabs);
   const projectColors = useProjectColors();
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  const fetchMarketplace = useMarketplaceStore((s) => s.fetchAll);
+  const initializeInstalledPlugins = useInstalledPluginsStore((s) => s.initialize);
 
   const projects = useMemo(() => dedupeProjects(tabs), [tabs]);
 
@@ -83,12 +83,13 @@ export function InfraTab() {
     });
   }, [projects]);
 
-  // Marketplace data backs the uninstall buttons in every group's Plugins &
-  // Skills list: load it once for the tab, not once per project section (two
-  // sections racing the same fetch re-triggered each other without end).
+  // The installed-plugin records back the uninstall buttons in every group's
+  // Plugins & Skills list: load them once for the tab, not once per project
+  // section (two sections racing the same fetch re-triggered each other
+  // without end).
   useEffect(() => {
-    void fetchMarketplace();
-  }, [fetchMarketplace]);
+    void initializeInstalledPlugins();
+  }, [initializeInstalledPlugins]);
 
   // No open project: the sections fall back to the user-level config alone.
   if (projects.length === 0) return <InfraSections projectPath="" />;
@@ -140,7 +141,7 @@ function InfraSections({ projectPath }: { projectPath: string }) {
   );
 }
 
-/* ── 2. Project Context ── */
+/* ── Project Context ── */
 
 const TIER_LABEL: Record<ContextDoc["tier"], string> = {
   user: "User",
@@ -277,12 +278,12 @@ function ProjectContextSection({ projectPath }: { projectPath: string }) {
   );
 }
 
-/* ── 3. Extensions (MCP, Plugins & Skills) ── */
+/* ── Extensions (MCP, Plugins & Skills) ── */
 
 /**
- * Single sidebar panel that combines MCP servers, plugins and skills into one
- * mini-pane. Each concern keeps its own collapsible sub-group + actions, but
- * they share a single card container so the sidebar reads as one panel.
+ * Single card in the Infra panel that combines MCP servers, plugins and skills
+ * into one mini-pane. Each concern keeps its own collapsible sub-group +
+ * actions, but they share a single card container so it reads as one block.
  */
 function ExtensionsSection({ projectPath }: { projectPath: string }) {
   return (
@@ -300,8 +301,9 @@ function ExtensionsSection({ projectPath }: { projectPath: string }) {
  * (project / local / user), with per-server toggle / edit / delete actions
  * that write to Claude Code's real config files.
  *
- * Status dot: green = enabled for this project, gray = disabled via
- * Claude Code's per-project disable lists in ~/.claude.json.
+ * Status dot: green = enabled for this project, yellow = awaiting approval
+ * (Claude won't load it until enabled), gray = disabled via Claude Code's
+ * per-project disable lists in ~/.claude.json.
  */
 function McpScopeGroup({
   label,
@@ -716,7 +718,7 @@ function MCPServersSection({ projectPath }: { projectPath: string }) {
   );
 }
 
-/* ── 6. Plugins & Skills ── */
+/* ── Plugins & Skills ── */
 
 /** Maps a plugin source to a coarse Project/User/Global scope. */
 type PluginScope = "project" | "user" | "global";
@@ -775,7 +777,6 @@ function getSkillSourceBadge(source: SkillSource): {
 function PluginsSection({ projectPath }: { projectPath: string }) {
   const [expanded, setExpanded] = useState(false);
   const [expandedPlugins, setExpandedPlugins] = useState<Set<string>>(new Set());
-  const [showMarketplace, setShowMarketplace] = useState(false);
 
   const {
     projectSkills,
@@ -788,12 +789,8 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
     deletePlugin,
     deletingPluginId,
   } = usePluginStore();
-  const {
-    uninstallPluginById,
-    uninstallingPluginId,
-    installedPlugins,
-    fetchAll: fetchMarketplace,
-  } = useMarketplaceStore();
+  const { uninstallPluginById, uninstallingPluginId, installedPlugins, fetchInstalledPlugins } =
+    useInstalledPluginsStore();
   const skills = projectPath ? (projectSkills[projectPath] ?? []) : [];
   const plugins = projectPath ? (projectPlugins[projectPath] ?? []) : [];
   const loading = projectPath ? (isLoading[projectPath] ?? false) : false;
@@ -873,14 +870,14 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
         return;
       }
 
-      // For "marketplace" plugins, use the marketplace uninstall
+      // For plugins whose source is "marketplace", uninstall through their installed-plugin record
       const installedPlugin = installedPlugins.find(
         (p) => p.path === pluginPath || p.plugin_id === pluginId || p.id === pluginId,
       );
       if (installedPlugin) {
         await uninstallPluginById(installedPlugin.id);
-        // Refresh both marketplace and plugins lists
-        await fetchMarketplace();
+        // Refresh both the installed-plugin records and the plugins list
+        await fetchInstalledPlugins();
         if (projectPath) {
           await refreshProjectPlugins(projectPath);
         }
@@ -896,7 +893,7 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
     [
       installedPlugins,
       uninstallPluginById,
-      fetchMarketplace,
+      fetchInstalledPlugins,
       projectPath,
       refreshProjectPlugins,
       deletePlugin,
@@ -905,11 +902,18 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
 
   // Handle deleting a standalone skill
   const handleDeleteSkill = useCallback(
-    async (e: React.MouseEvent, skillId: string, skillPath: string | null) => {
+    async (e: React.MouseEvent, skillId: string, skillName: string, skillPath: string | null) => {
       e.stopPropagation();
       if (!skillPath || !projectPath) return;
-      // skill.path points to SKILL.md file, we need the parent directory
-      const skillDir = skillPath.replace(/\/[^/]+$/, ""); // Remove filename to get directory
+      // The backend removes the folder for good (no Recycle Bin), so ask first.
+      const confirmed = await ask(
+        `Delete the skill "${skillName}"? Its folder is removed and this cannot be undone.`,
+        { title: "Delete Skill", kind: "warning" },
+      ).catch(() => false);
+      if (!confirmed) return;
+      // skill.path points to the SKILL.md file; cut at either separator, since
+      // Windows paths from the backend use backslashes.
+      const skillDir = skillPath.replace(/[\\/][^\\/]+$/, "");
       await deleteSkill(skillId, skillDir, projectPath);
     },
     [deleteSkill, projectPath],
@@ -960,14 +964,6 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
               size={12}
               className={`text-maestro-muted ${loading ? "animate-spin" : ""}`}
             />
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowMarketplace(true)}
-            className="rounded p-0.5 hover:bg-maestro-border/40"
-            title="Add plugin"
-          >
-            <PlusCircle size={12} className="text-maestro-accent" />
           </button>
         </div>
       </div>
@@ -1131,7 +1127,7 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
                         {canDeleteSkill(skill) && (
                           <button
                             type="button"
-                            onClick={(e) => handleDeleteSkill(e, skill.id, skill.path)}
+                            onClick={(e) => handleDeleteSkill(e, skill.id, skill.name, skill.path)}
                             disabled={isDeleting}
                             className="shrink-0 rounded p-0.5 opacity-0 group-hover:opacity-100 hover:bg-maestro-red/10 transition-opacity"
                             title="Delete skill"
@@ -1161,14 +1157,6 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
             </>
           )}
         </div>
-      )}
-
-      {/* Marketplace Browser Modal */}
-      {showMarketplace && (
-        <MarketplaceBrowser
-          onClose={() => setShowMarketplace(false)}
-          currentProjectPath={projectPath}
-        />
       )}
     </div>
   );

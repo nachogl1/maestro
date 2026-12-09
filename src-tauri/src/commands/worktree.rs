@@ -25,10 +25,12 @@ pub struct WorktreePreparationResult {
 /// Prepares a worktree for a session, handling all edge cases gracefully.
 ///
 /// This command orchestrates worktree creation for a session launch:
-/// 1. If no branch is specified, auto-detects the current HEAD branch.
-///    Falls back to project path if not a git repo or HEAD is detached.
-/// 2. If a **managed** worktree already exists for this branch, reuses it.
-/// 3. If the branch is checked out in the main repo, switches main to a fallback first.
+/// 1. If no branch is specified, reuses any managed worktree (unless `force_new`), else
+///    auto-detects the current HEAD branch (a detached HEAD yields its short commit hash).
+///    Falls back to project path if not a git repo.
+/// 2. If a **managed** worktree already exists for this branch, reuses it (unless `force_new`).
+/// 3. If the branch is checked out in the main repo, adds the worktree with `--force`; the
+///    main checkout is never switched.
 /// 4. If the branch doesn't exist locally, creates it (handling remote branches).
 /// 5. Creates the worktree via WorktreeManager.
 ///
@@ -114,7 +116,8 @@ pub(crate) async fn prepare_worktree_inner(
             match git.current_branch().await {
                 Ok(b) => b,
                 Err(_) => {
-                    // Detached HEAD or not a git repo — fall back to project path
+                    // Not a git repo (a detached HEAD returns its short hash
+                    // instead) — fall back to project path
                     return Ok(WorktreePreparationResult {
                         working_directory: project_path,
                         worktree_path: None,
@@ -341,15 +344,6 @@ pub(crate) async fn get_fallback_branch(git: &Git, avoid_branch: &str) -> Option
 
     // No fallback available
     None
-}
-
-/// Returns the default worktree base directory path.
-///
-/// This allows the frontend to display the default path when no custom
-/// override is configured for a project.
-#[tauri::command]
-pub async fn get_default_worktree_base_dir() -> Result<String, String> {
-    Ok(worktree_base_dir().to_string_lossy().to_string())
 }
 
 /// Returns true if at least one Maestro-managed worktree exists for the given project.

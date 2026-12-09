@@ -34,8 +34,7 @@ interface WorktreeStatusListProps {
   repoPath: string;
   /** Poll only while the git panel is actually open — a full status sweep
    *  spawns ~7 git subprocesses per worktree and used to run forever behind
-   *  the permanently-mounted (width-0) panel. Mirrors the `enabled` gate in
-   *  `useDevProcesses`. */
+   *  the permanently-mounted (width-0) panel. */
   active?: boolean;
 }
 

@@ -335,23 +335,6 @@ impl McpManager {
         servers
     }
 
-    /// Gets the enabled server names for a session.
-    ///
-    /// If not explicitly set, returns all available servers as enabled by default.
-    pub fn get_session_enabled(&self, project_path: &str, session_id: u32) -> Vec<String> {
-        let key = (project_path.to_string(), session_id);
-
-        if let Some(enabled) = self.session_enabled.get(&key) {
-            return enabled.clone();
-        }
-
-        // Default: all servers enabled
-        self.get_project_servers(project_path)
-            .into_iter()
-            .map(|s| s.name)
-            .collect()
-    }
-
     /// Sets the enabled server names for a session.
     pub fn set_session_enabled(&self, project_path: &str, session_id: u32, enabled: Vec<String>) {
         let key = (project_path.to_string(), session_id);
@@ -362,11 +345,6 @@ impl McpManager {
     pub fn remove_session(&self, project_path: &str, session_id: u32) {
         let key = (project_path.to_string(), session_id);
         self.session_enabled.remove(&key);
-    }
-
-    /// Counts enabled MCP servers for a session.
-    pub fn get_enabled_count(&self, project_path: &str, session_id: u32) -> usize {
-        self.get_session_enabled(project_path, session_id).len()
     }
 }
 

@@ -574,8 +574,8 @@ struct ClaudeAuthStatus {
 static ACCOUNT_CACHE: Mutex<Option<ClaudeAccount>> = Mutex::new(None);
 
 /// Returns the email of the currently logged-in Claude Code account, by parsing
-/// `claude auth status --json`. Returns `logged_in: false` if the CLI isn't on
-/// PATH or reports a logged-out state.
+/// the JSON `claude auth status` prints (no `--json` flag is passed). Returns
+/// `logged_in: false` if the CLI isn't on PATH or reports a logged-out state.
 #[tauri::command]
 pub async fn get_claude_account() -> Result<ClaudeAccount, String> {
     if let Ok(guard) = ACCOUNT_CACHE.lock() {

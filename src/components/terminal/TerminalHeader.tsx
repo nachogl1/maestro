@@ -299,7 +299,8 @@ export const TerminalHeader = memo(function TerminalHeader({
   // Calculate adaptive styling based on terminal count
   const getAdaptiveClasses = () => {
     if (isZoomed) {
-      // When zoomed, match the 1-2 terminal tier for consistency
+      // When zoomed, a fixed size close to the 3-terminal tier (smaller icon,
+      // wider branch name)
       return {
         headerHeight: "h-10",
         providerIconSize: 20,
@@ -426,8 +427,9 @@ export const TerminalHeader = memo(function TerminalHeader({
     ? `${CONTEXT_ALERT_TEXT} — ${contextAlertTitle}`
     : CONTEXT_ALERT_TEXT;
 
-  // Status-colored underline: blue while the agent works, red when it
-  // waits for the user's input (same palette as the tab status dot).
+  // Status-colored underline: blue while the agent works, the red accent when
+  // it waits for the user's input. (The tab status dot differs: green while
+  // working.)
   const statusBorder =
     status === "working"
       ? "border-maestro-blue/70"

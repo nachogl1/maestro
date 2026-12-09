@@ -40,8 +40,8 @@ interface MarkdownEditorProps {
  * raw text. Use this for any user-editable markdown in the app.
  *
  * With `live`, the toggle is replaced by a stacked layout — textarea on top,
- * live-updating preview below — for places (like the Notes panel) where
- * formatting should appear as the user types.
+ * live-updating preview below — for places where formatting should appear as
+ * the user types (no caller passes it today).
  */
 export const MarkdownEditor = forwardRef<HTMLTextAreaElement, MarkdownEditorProps>(
   function MarkdownEditor(

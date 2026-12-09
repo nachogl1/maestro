@@ -1,6 +1,6 @@
 //! Tauri commands for font detection.
 
-use crate::core::{detect_available_fonts, is_font_available, AvailableFont};
+use crate::core::{detect_available_fonts, AvailableFont};
 
 /// Returns a list of available terminal-suitable fonts on the system.
 ///
@@ -14,16 +14,4 @@ use crate::core::{detect_available_fonts, is_font_available, AvailableFont};
 #[tauri::command]
 pub async fn get_available_fonts() -> Vec<AvailableFont> {
     detect_available_fonts()
-}
-
-/// Checks if a specific font family is available on the system.
-///
-/// This is useful for checking if a user's preferred font is installed
-/// before attempting to use it.
-///
-/// `async` for the same reason as `get_available_fonts`: it builds the system
-/// font collection, which must not run on the main thread.
-#[tauri::command]
-pub async fn check_font_available(family: String) -> bool {
-    is_font_available(&family)
 }

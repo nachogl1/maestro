@@ -44,10 +44,10 @@ function basenameOf(path: string): string {
 }
 
 /**
- * Extra chip treatment for states the thinking dots can't express.
+ * Extra chip treatment for states the status dot can't express.
  *
  * The border itself is the project's color (see below), so status lives in the
- * dots — except for the pulse that makes a parked terminal wanting the user
+ * dot — except for the pulse that makes a parked terminal wanting the user
  * impossible to miss, and the Error state, which the red dot shares with every
  * other "waiting on you" state. Done gets no border: green means working.
  */
@@ -133,7 +133,7 @@ function ParkedChip({
       onClick={onRestore}
       // The chip's border is its project's color, matching that project's
       // terminals in the grid; the attention classes override it
-      // for the few states the dots can't show. --chip-color tints the
+      // for the few states the status dot can't show. --chip-color tints the
       // liquid fill shown while the chip has keyboard focus.
       style={
         {

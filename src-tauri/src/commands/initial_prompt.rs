@@ -82,7 +82,7 @@ fn brief_target(dir: Option<String>, stem: Option<String>) -> Option<BriefTarget
 /// The initial-prompt state machine: [`InitialPromptInjector::arm`] stages a
 /// just-launched session's prompt, the session's first `SessionStarted` hook
 /// signal types it in. Managed as `Arc<InitialPromptInjector>`; the
-/// `SessionStarted` tap lives in lib.rs's `hook_emit_fn`.
+/// `SessionStarted` tap lives in `setup/terminal.rs`'s `hook_emit_fn`.
 pub struct InitialPromptInjector {
     deliver: DeliverFn,
     /// Session id → the normalized prompt staged for it, until injected. A
@@ -168,8 +168,8 @@ impl InitialPromptInjector {
     /// is logged and NOT retried — the terminal is open and usable, the user
     /// simply types the prompt themselves.
     ///
-    /// Does a blocking PTY write; lib.rs invokes it via `spawn_blocking` so
-    /// the hook chain is never parked on it.
+    /// Does a blocking PTY write; `setup/terminal.rs` invokes it via
+    /// `spawn_blocking` so the hook chain is never parked on it.
     pub fn on_session_started(&self, session_id: u32) {
         let Some(prompt) = self
             .armed

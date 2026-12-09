@@ -45,7 +45,7 @@ blocker sources (the body's `### Blocked by` section and GitHub's own blocked-by
 - **Alt+M** (Option+M on a Mac) opens the issue map from anywhere, the same as the map button in the git panel's
   Issues tab. It shows the project the git panel is on: the active project tab, or in eagle view the project of the
   git panel's carousel card. If the map window is already open, it switches to that project and comes to the front.
-  The shortcut is listed in Settings → Shortcuts.
+  The shortcut is listed in Settings → Keyboard shortcuts.
 - **Project list** (the picker in the map's header, shown when more than one project is open) holds every open
   project tab. A tab that holds several repositories lists each repository as its own entry, named
   `<tab> / <repository>`. A tab marked "not a git project" is listed too, because a failed detection can mark a
@@ -209,7 +209,7 @@ Hover the **Injector** title to see its shortcut, `Injector (Alt+4)`.
 Conclave sends one message to the Claude Code terminals you tick, asking those agents to message each other (with
 Claude Code's own `ListAgents` and `SendMessage`), say what they are working on, offer help, and agree how to share
 ports, files, worktrees and long-running commands so nobody blocks anybody. There is no button for it; Settings →
-Shortcuts lists the key.
+Keyboard shortcuts lists the key.
 
 - The title reads "Do you want to invoke Conclave?"; hover over or tab to the (i) icon after it for a one-line
   explanation.
@@ -357,7 +357,7 @@ in, so you see exactly what that agent sees. It has no keyboard shortcut (Alt+4 
 
 ## PROJECTS pill: open issues per label
 
-The **PROJECTS** pill in the top bar, beside the GitHub badge, opens a list you step into one level at a time. The
+The **PROJECTS** pill in the top bar, beside the PRs pill, opens a list you step into one level at a time. The
 back arrow and the path at the top (click **Projects** or the project's name) take you back up.
 
 - **Projects:** every open project tab with its number of open issues. A project whose folder has no GitHub
@@ -748,10 +748,12 @@ A scratch project is a plain folder (not a git repository) for work that belongs
 Maestro's public page is <https://nachogl1.github.io/maestro/>. It is the only place with the install steps; the
 README links to it.
 
-- **Four pages:** Home (what Maestro does, screenshots, download buttons for the latest release), Installation
-  (Windows `.msi`, macOS `.dmg` with the first-launch quarantine step, Linux build from source), Features and
-  Troubleshooting. The footer of every page reads "Created by Jack, adapted by Ignacio Gonzalez" with the MIT
-  licence link.
+- **Five pages:** Home (what Maestro does, screenshots, download buttons for the latest release), Installation
+  (Windows `.msi`, macOS `.dmg` with the first-launch quarantine step, Linux build from source), Features,
+  Troubleshooting and Privacy (what Maestro sends to Claude, and how to switch it off). The footer of every page
+  reads "Created by Jack (AngryAnt3201), original project its-maestro-baby/maestro. Adapted by Ignacio "Nacho"
+  Gonzalez. Licensed under MIT.", with links to Jack's GitHub profile, the original project and the MIT licence;
+  the Home page footer also links Installation, Features, Troubleshooting, Privacy and the source code.
 - **Home page animation:** a three.js scene of ember-red terminal tiles that gather into a grid behind the drawing,
   with cherry-blossom petals falling. With "reduce motion" set in the operating system it shows one still frame;
   without JavaScript or WebGL the page shows a plain background and all its content.
@@ -872,3 +874,31 @@ with their licence texts.
 - Settings → Changelog shows the 5 newest changes, under the day they were made, newest first. A **Show older**
   button under them reveals every change; it is not there when there are 5 changes or fewer.
 - Upkeep notes that change nothing you see (lines starting with `Maintenance:`) never show in the list.
+
+## Infra: deleting a standalone skill
+
+- In the Infra tab, open **Plugins & Skills** and hover a project or personal skill to see its red bin button.
+- Clicking the bin opens a **Delete Skill** question first, naming the skill and saying it cannot be undone,
+  because Maestro removes the skill's whole folder for good (it does not go to the Recycle Bin).
+- **Yes** deletes the skill's folder and refreshes the list; **No**, or closing the question, deletes nothing.
+- This works on Windows too: an earlier version failed there with "Skill path '…' is not a directory".
+
+## Infra: plugins are installed with Claude Code itself
+
+- The **Plugins & Skills** heading in the Infra tab has only its refresh button: the **Add plugin** button (the small
+  `+` beside it) and the plugin marketplace window it opened are gone. Maestro installs no plugins.
+- Install a plugin with Claude Code itself, then press refresh in **Plugins & Skills** to see it.
+- A plugin Maestro installed earlier through the marketplace is still listed and keeps its red bin button on hover:
+  clicking it uninstalls the plugin (its folder is removed) and refreshes the list.
+- Maestro no longer contacts `raw.githubusercontent.com` for a plugin list.
+
+## Questions before deleting a note or transcript, checking out a commit, or closing an issue
+
+- Four actions now open a real **Yes / No** question first and do nothing until you answer:
+  - **Notes:** the cross on a note's tab, or the bin above the open note, asks **Delete Note** (its content is lost).
+  - **New terminal card:** the bin on a session under **Resume Previous Session** asks **Delete Session** (the
+    transcript cannot be recovered).
+  - **Git panel → Commits:** **Checkout** in a commit's details asks **Checkout Commit** (a detached HEAD).
+  - **Git panel → Issues:** **Close Issue** in an issue's details asks **Close Issue**.
+- **Yes** does the action as before; **No**, or closing the question, changes nothing.
+- An earlier version showed no question at all in the desktop app and went ahead at once, as if you had said yes.

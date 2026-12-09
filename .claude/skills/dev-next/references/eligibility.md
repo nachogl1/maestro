@@ -22,6 +22,7 @@ gh issue view N --json title,body,labels,comments
 | Open | Closed work is done. |
 | **Not** labelled `epic` | Epics are containers. Agents implement stories only. |
 | Labelled `agent-ready` | Nothing is left to ask. An issue with no readiness label at all was put to the human in preflight (`SKILL.md` phase 0 step 8); if it is still unlabelled, it is not eligible. |
+| Opened by an owner, member or collaborator, or the person said yes to it in this run's preflight | Its body binds the dev agent, and its author can edit it after it was labelled; an author without write access is asked about first (`SKILL.md` phase 0 step 8), a resume by name included. |
 | **Not** labelled `needs-human` | Somebody has to answer it first. The reason is in the issue's last comment. |
 | **Not** labelled `outside-change` | It touches a repository this team does not own; a human drives it to a pull request for that repository's reviewer. |
 | **Not** carrying any `wayfinder:*` label (`wayfinder:map`, `wayfinder:research`, …) | Planning tickets belong to the planning skill, not to development. |
@@ -72,6 +73,6 @@ candidate and say nothing. If it is another of **your** runs, leave the assignme
 this terminal cannot tell whether that run is still alive.
 
 **Same-second claims between two of your own runs:** the claim comment with the lower comment id is the earlier claim
-and wins; the later run deletes its own comment, keeps the shared assignee and takes the next candidate.
+and wins; only a claim comment whose `authorAssociation` is `OWNER`, `MEMBER` or `COLLABORATOR` counts; the later run deletes its own comment, keeps the shared assignee and takes the next candidate.
 
 `index.lock` means another terminal is mid-command. Wait 5 seconds and retry, up to 3 times.

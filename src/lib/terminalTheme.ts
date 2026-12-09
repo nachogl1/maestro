@@ -2,7 +2,7 @@
  * Unified terminal theme system for Maestro.
  *
  * Provides a single source of truth for terminal colors that can be
- * converted to different backend formats (xterm.js, Ghostty, etc.).
+ * converted to the xterm.js theme format.
  */
 
 import type { ITheme } from "@xterm/xterm";

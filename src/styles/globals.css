@@ -23,7 +23,7 @@
     --maestro-green: 63 185 80; /* #3fb950 */
     --maestro-red: 220 38 38; /* #dc2626 — error red, distinct from neon accent */
     --maestro-orange: 245 158 11; /* #f59e0b — matches design spec */
-    --maestro-yellow: 234 179 8; /* #eab308 — needs input */
+    --maestro-yellow: 234 179 8; /* #eab308 — warning flag, attention blink, warnings */
     --maestro-purple: 188 140 255; /* #bc8cff */
   }
 
@@ -456,38 +456,8 @@
   }
 }
 
-/* Staggered dot pulse used by <ThinkingIndicator />. Three dots share the
-   same keyframe but get different animation-delays so they ripple. */
-@keyframes thinking-dot {
-  0%,
-  80%,
-  100% {
-    opacity: 0.25;
-    transform: translateY(0);
-  }
-  40% {
-    opacity: 1;
-    transform: translateY(-1px);
-  }
-}
-
-/* Marching-ants dash flow on the running edges of the agent graph. */
-@keyframes edge-dash {
-  to {
-    stroke-dashoffset: -12;
-  }
-}
-
 .animate-breathe {
   animation: subtle-breathe 3s ease-in-out infinite;
-}
-
-.animate-edge-dash {
-  animation: edge-dash 0.9s linear infinite;
-}
-
-.animate-thinking-dot {
-  animation: thinking-dot 1.2s ease-in-out infinite;
 }
 
 /* Parked-shelf chip holding keyboard focus (Alt+U, then Left/Right): the
@@ -703,8 +673,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-breathe,
-  .animate-edge-dash,
-  .animate-thinking-dot,
   .parked-chip-attention,
   .terminal-cell-starting,
   .terminal-cell.terminal-cell-context-alert,
@@ -777,8 +745,6 @@
 
 /* Disable breathe/glow animations */
 .platform-linux .animate-breathe,
-.platform-linux .animate-edge-dash,
-.platform-linux .animate-thinking-dot,
 .platform-linux .parked-chip-attention {
   animation: none;
   box-shadow: none;
@@ -797,15 +763,6 @@
 
 /* Sidebar card shadows */
 .platform-linux .sidebar-card-link {
-  /* biome-ignore lint/complexity/noImportantStyles: must outrank the component's own
-     Tailwind shadow/transition utility classes to kill GPU compositing on Linux. */
-  box-shadow: none !important;
-  /* biome-ignore lint/complexity/noImportantStyles: same as box-shadow above. */
-  transition: border-color 200ms ease !important;
-}
-
-/* Pod grid card shadows */
-.platform-linux .pod-grid-card {
   /* biome-ignore lint/complexity/noImportantStyles: must outrank the component's own
      Tailwind shadow/transition utility classes to kill GPU compositing on Linux. */
   box-shadow: none !important;

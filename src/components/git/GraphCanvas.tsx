@@ -49,13 +49,7 @@ function generateConnectionPath(
   // The curve starts going down, then curves to the target column
   const midY = startY + (endY - startY) * 0.3;
 
-  if (connection.connectionType === "mergeLeft") {
-    // Curve going left
-    return `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`;
-  } else {
-    // Curve going right
-    return `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`;
-  }
+  return `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`;
 }
 
 /**

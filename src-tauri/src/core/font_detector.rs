@@ -132,15 +132,6 @@ pub fn detect_available_fonts() -> Vec<AvailableFont> {
     found_fonts
 }
 
-/// Check if a specific font family is available on the system.
-pub fn is_font_available(family: &str) -> bool {
-    let source = SystemSource::new();
-    if let Ok(handle) = source.select_family_by_name(family) {
-        return !handle.fonts().is_empty();
-    }
-    false
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

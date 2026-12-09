@@ -307,7 +307,7 @@ function App() {
     [handleAddSessionToProject],
   );
 
-  // Sidebar History tab queued a recovery launch: leave eagle view and select
+  // The History panel queued a recovery launch: leave eagle view and select
   // the project so its grid mounts and consumes the pending launch.
   const handleHistoryLaunch = useCallback(
     (tabId: string) => {
@@ -317,9 +317,10 @@ function App() {
     [selectTab],
   );
 
-  // Sidebar Agents section: zoom into a terminal. In eagle view the eagle zoom
-  // overlay is used (panes stay mounted); otherwise activate the project tab
-  // and zoom its pane once the tab switch has committed to the DOM.
+  // Agents section (Settings panel) or History panel: zoom into a terminal. In
+  // eagle view the eagle zoom overlay is used (panes stay mounted); otherwise
+  // activate the project tab and zoom its pane once the tab switch has
+  // committed to the DOM.
   const handleAgentNavigate = useCallback(
     (tabId: string, sessionId: number) => {
       selectTab(tabId);
@@ -330,7 +331,7 @@ function App() {
     [selectTab],
   );
 
-  // Sidebar Agents section: kill one terminal. Normally routed through the
+  // Agents section (Settings panel): kill one terminal. Normally routed through the
   // project's grid for full pane cleanup; if that grid isn't mounted (stale
   // session row), fall back to killing the PTY and store entries directly so
   // a confirmed kill never silently no-ops.

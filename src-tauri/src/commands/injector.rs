@@ -1,11 +1,12 @@
-//! Injector sidebar tab: types one message into several running Maestro
+//! Injector panel: types one message into several running Maestro
 //! terminals at once and presses Enter in each.
 //!
 //! Delivery reuses `core::pty_submit::submit_instruction_confirmed` — the
 //! same chunked body + delayed lone Enter every injected instruction uses
-//! (Samurai briefs, `/rename`, harvest). A single `"{text}\r"` write does NOT
-//! submit in the Claude CLI: the burst reads as a paste and the carriage
-//! return lands in the input box as a newline (see that module's docs).
+//! (the initial prompt, Injector sends, the `/rename` an agent rename
+//! types). A single `"{text}\r"` write does NOT submit in the Claude CLI: the
+//! burst reads as a paste and the carriage return lands in the input box as a
+//! newline (see that module's docs).
 
 use tauri::State;
 

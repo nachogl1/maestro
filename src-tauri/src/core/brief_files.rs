@@ -60,11 +60,12 @@ const MAESTRO_EXCLUDE_LINE: &str = ".maestro/";
 ///
 /// The two halves travel together on purpose. The relative path alone is what
 /// the pointer instruction carries, and it is the only half worth showing a
-/// human — but it is meaningless without the root it resolves against. For a
-/// PR review those are genuinely different directories: the brief is staged in
-/// the TAB's project (the terminal's working directory, so the pointer
-/// resolves), while the review's record groups under the PR's OWN checkout
-/// (`PrActionsMenu`, review finding C10). Anything that has to find the file
+/// human — but it is meaningless without the root it resolves against. For
+/// the PR reviews of earlier versions those were genuinely different
+/// directories: the brief was staged in the TAB's project (the terminal's
+/// working directory, so the pointer resolves), while the review's record
+/// grouped under the PR's OWN checkout (the since-removed PR actions menu,
+/// review finding C10). Anything that has to find the file
 /// again later — the #145 retention sweep above all — needs both halves, and
 /// guessing the root from the other one deletes the wrong tree's file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -166,11 +167,11 @@ fn safe_stem(name: &str) -> Result<String, String> {
 
 /// Keeps a brief file out of `git status` in the checkout it is written into.
 ///
-/// The PR-review path (issue #138) writes its brief into the USER's own
-/// checkout, not a throwaway run worktree, so without this every review drops
-/// an untracked `.maestro/briefs/pr-N-*.md` into their working tree: noise at
-/// best, and swept into a commit by any agent running `git add -A` at worst —
-/// which the PR review prompt's own rules forbid.
+/// A brief is written into the USER's own checkout, not a throwaway run
+/// worktree (the PR-review path of issue #138, since removed, did the same),
+/// so without this every brief drops an untracked `.maestro/briefs/*.md` into
+/// their working tree: noise at best, and swept into a commit by any agent
+/// running `git add -A` at worst.
 ///
 /// The entry goes in `<repo>/.git/info/exclude`: repo-local, never committed,
 /// and it leaves the tracked `.gitignore` the user owns alone. Idempotent —

@@ -75,7 +75,7 @@ const SECTION_GROUPS: SettingsSectionGroup[] = [
         id: "features",
         label: "Features",
         icon: LayoutGrid,
-        description: "Which tools show in the top bar.",
+        description: "Which tools show in the strip on the left.",
       },
       {
         id: "notifications",
@@ -87,7 +87,7 @@ const SECTION_GROUPS: SettingsSectionGroup[] = [
         id: "updates",
         label: "Updates",
         icon: ArrowDownCircle,
-        description: "Maestro's version, licences, updates and the maestro terminal command.",
+        description: "Maestro's version, licences and updates.",
       },
       {
         id: "privacy",

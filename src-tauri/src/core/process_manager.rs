@@ -291,13 +291,14 @@ fn spawn_pty_reader(
                     Ok(0) => break, // EOF — shell exited
                     Ok(n) => {
                         // blocking_send is used because this is an OS thread, not async.
-                        // If the channel is full or closed, we break out of the loop.
+                        // It waits while the channel is full; only a closed channel
+                        // (receiver dropped) makes it fail, and then we break out.
                         if tx.blocking_send(buf[..n].to_vec()).is_err() {
                             log::warn!(
                                 "PTY reader {id}: channel send failed, dropping {} bytes",
                                 n
                             );
-                            break; // Channel full or receiver dropped
+                            break; // Receiver dropped
                         }
                     }
                     Err(e) => {
@@ -356,8 +357,9 @@ impl ProcessManager {
     /// leader so `kill_session` can signal the entire process group.
     /// A dedicated OS thread reads PTY output into a bounded 256-slot channel
     /// (~1 MB of 4 KB chunks), and a tokio task drains it into Tauri events
-    /// named `pty-output-{id}`. If the channel fills, output is dropped and a
-    /// log message is emitted to make the loss visible.
+    /// named `pty-output-{id}`. If the channel fills, the reader waits for
+    /// room (back-pressure); nothing is dropped. If the receiver is gone, the
+    /// reader logs the lost bytes and stops.
     ///
     /// # Environment Variables
     /// - `MAESTRO_SESSION_ID` is automatically set to the session ID
@@ -775,18 +777,6 @@ impl ProcessManager {
 
         log::info!("Killed PTY session {session_id}");
         Ok(())
-    }
-
-    /// PIDs of every shell this manager spawned and still tracks.
-    ///
-    /// Used by the Processes sidebar to badge OS processes that descend from
-    /// a Maestro-owned terminal.
-    pub fn tracked_pids(&self) -> Vec<i32> {
-        self.inner
-            .sessions
-            .iter()
-            .map(|entry| entry.value().child_pid)
-            .collect()
     }
 
     /// Every tracked session with the PID of the shell backing it.

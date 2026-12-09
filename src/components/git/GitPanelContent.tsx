@@ -10,8 +10,8 @@ import { WorktreeStatusList } from "./status/WorktreeStatusList";
 interface GitPanelContentProps {
   activeTab: GitPanelTab;
   repoPath: string;
-  /** `false` while the git panel is shut. The panel stays mounted at width 0
-   *  for the open/close animation, so tab content must stop polling itself
+  /** `false` while the git panel is shut. The panel stays mounted (hidden,
+   *  with no animation) while shut, so tab content must stop polling itself
    *  rather than rely on being unmounted. */
   open?: boolean;
   currentBranch: string | null;

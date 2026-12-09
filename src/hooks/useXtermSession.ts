@@ -29,8 +29,9 @@ interface UseXtermSessionOptions {
 }
 
 /**
- * Creates the xterm.js Terminal in `container` with its addons and renderer
- * (WebGL → Canvas2D → DOM fallback), using the settings read at init time.
+ * Creates the xterm.js Terminal in `container` with its addons, using the
+ * settings read at init time. The caller loads the renderer (WebGL → Canvas2D
+ * → DOM fallback) afterwards.
  */
 function createXterm(
   container: HTMLElement,

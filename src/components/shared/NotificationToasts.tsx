@@ -15,8 +15,8 @@ import { Toast, ToastStack } from "./Toast";
 const MAX_VISIBLE_TOASTS = 5;
 
 /**
- * Every background notification Maestro raises, in one bottom-right stack:
- * the GitHub watchdog's cards, one per newly-appeared review request /
+ * The GitHub watchdog's background notifications, in one bottom-right stack:
+ * its cards, one per newly-appeared review request /
  * assigned issue, tinted with the project's color, kicker "<Project> — <Type>".
  * Clicking opens it in the browser (simpler than driving the git panel to the
  * right project + tab).

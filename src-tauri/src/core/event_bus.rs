@@ -149,8 +149,7 @@ mod tests {
     }
 
     /// The flip side: two turn ends in the same window are still one logical
-    /// occurrence for the feed (the Samurai idle gate reads the hook chain
-    /// pre-dedup, so it never depends on this).
+    /// occurrence for the feed.
     #[test]
     fn repeated_stop_signals_still_dedup() {
         let (bus, counter) = bus_with_counter();

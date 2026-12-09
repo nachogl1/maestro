@@ -8,16 +8,7 @@ use std::path::{Path, PathBuf};
 use crate::core::extended_paths::strip_extended_length;
 use crate::core::mcp_config_writer::{atomic_write, dir_lock};
 
-/// Status of CLAUDE.md file at project root (legacy shape kept for compatibility).
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ClaudeMdStatus {
-    pub exists: bool,
-    pub path: String,
-    pub content: Option<String>,
-}
-
-/// One context doc descriptor surfaced in the sidebar.
+/// One context doc descriptor surfaced in the Infra panel.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContextDoc {
@@ -226,8 +217,8 @@ async fn write_doc_atomically(pb: &Path, content: &str) -> Result<(), String> {
         pb.to_path_buf()
     };
 
-    // .mcp.json is also read-modify-written by session launch and the MCP
-    // sidebar under this per-directory lock; take it so neither loses edits.
+    // .mcp.json is also read-modify-written by session launch and the Infra
+    // panel's MCP section under this per-directory lock; take it so neither loses edits.
     let _guard = match (pb.file_name(), pb.parent()) {
         (Some(name), Some(parent)) if name == ".mcp.json" => {
             let key = strip_extended_length(&parent.to_string_lossy());
@@ -236,59 +227,6 @@ async fn write_doc_atomically(pb: &Path, content: &str) -> Result<(), String> {
         _ => None,
     };
     atomic_write(&target, content).await
-}
-
-/// Check if CLAUDE.md exists at project root and optionally return its content.
-#[tauri::command]
-pub async fn check_claude_md(project_path: String) -> Result<ClaudeMdStatus, String> {
-    let canonical = std::fs::canonicalize(&project_path)
-        .map_err(|e| format!("Invalid project path '{}': {}", project_path, e))?;
-
-    let claude_md_path = canonical.join("CLAUDE.md");
-    let path_str = claude_md_path.to_string_lossy().into_owned();
-
-    if claude_md_path.exists() {
-        // Read content if file exists
-        let content = tokio::fs::read_to_string(&claude_md_path).await.ok();
-
-        Ok(ClaudeMdStatus {
-            exists: true,
-            path: path_str,
-            content,
-        })
-    } else {
-        Ok(ClaudeMdStatus {
-            exists: false,
-            path: path_str,
-            content: None,
-        })
-    }
-}
-
-/// Read CLAUDE.md content from project root.
-#[tauri::command]
-pub async fn read_claude_md(project_path: String) -> Result<String, String> {
-    let canonical = std::fs::canonicalize(&project_path)
-        .map_err(|e| format!("Invalid project path '{}': {}", project_path, e))?;
-
-    let claude_md_path = canonical.join("CLAUDE.md");
-
-    tokio::fs::read_to_string(&claude_md_path)
-        .await
-        .map_err(|e| format!("Failed to read CLAUDE.md: {}", e))
-}
-
-/// Write content to CLAUDE.md at project root (creates if doesn't exist).
-#[tauri::command]
-pub async fn write_claude_md(project_path: String, content: String) -> Result<(), String> {
-    let canonical = std::fs::canonicalize(&project_path)
-        .map_err(|e| format!("Invalid project path '{}': {}", project_path, e))?;
-
-    let claude_md_path = canonical.join("CLAUDE.md");
-
-    write_doc_atomically(&claude_md_path, &content)
-        .await
-        .map_err(|e| format!("Failed to write CLAUDE.md: {}", e))
 }
 
 #[cfg(test)]

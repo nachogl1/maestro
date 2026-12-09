@@ -59,6 +59,18 @@ command -v git >/dev/null 2>&1 || { printf 'NOTE\tgit is not on the path; nothin
 MAIN=$(cd "$PROJECT_ARG" 2>/dev/null && cd "$(git rev-parse --git-common-dir 2>/dev/null)/.." 2>/dev/null && pwd -P)
 [ -n "$MAIN" ] && [ -d "$MAIN/.git" ] || { printf 'NOTE\t%s is not inside a git repository\n' "$PROJECT_ARG"; exit 1; }
 g() { git -C "$MAIN" "$@"; }
+# Every value placed in a printed command goes through shq, so a shell reads it as plain text whatever it holds:
+# double quotes would still expand a $(...) or a backtick inside a branch name or a path.
+SQ="'"
+shq() {  # value -> the value in single quotes, each single quote inside it written as '\''
+    local s="$1" out=""
+    while case "$s" in *$SQ*) true ;; *) false ;; esac; do
+        out="$out${s%%$SQ*}$SQ\\$SQ$SQ"
+        s="${s#*$SQ}"
+    done
+    printf "'%s%s'" "$out" "$s"
+}
+QMAIN=$(shq "$MAIN")
 
 if [ -z "$WT_ROOT" ]; then
     case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) WT_ROOT="/c/wt" ;; *) WT_ROOT="$HOME/wt" ;; esac
@@ -66,6 +78,7 @@ fi
 
 REMOTE=origin
 g remote get-url "$REMOTE" >/dev/null 2>&1 || REMOTE=""
+QREMOTE=$(shq "$REMOTE")
 
 DEFAULT=""
 [ -n "$REMOTE" ] && DEFAULT=$(g symbolic-ref -q --short "refs/remotes/$REMOTE/HEAD" 2>/dev/null | sed "s#^$REMOTE/##")
@@ -171,7 +184,7 @@ item() {  # group name action why cmd
 wt_path="" wt_branch="" wt_head="" wt_detached=0 wt_locked=0 wt_prunable=0
 flush_wt() {
     [ -n "$wt_path" ] || return 0
-    local n="$wt_path" why="" dirty=0 a st pst pnum poid who sure rm_cmd br_cmd
+    local n="$wt_path" why="" dirty=0 a st pst pnum poid who sure rm_cmd br_cmd qpath
     if [ "$(norm "$wt_path")" = "$(norm "$MAIN")" ]; then
         :  # the main checkout itself
     elif [ "$wt_prunable" = "1" ]; then
@@ -180,15 +193,16 @@ flush_wt() {
         elif [ "$wt_detached" = "1" ] && ! { [ -n "$wt_head" ] && reachable "$wt_head"; }; then
             item wt-active "$n" keep "its folder is gone, but it was on no branch with commits no branch holds (removing it would lose them)" ""
         else
-            item wt-prunable "$n" auto "registered as a worktree but its folder is gone" "git -C \"$MAIN\" worktree remove --force \"$wt_path\""
+            item wt-prunable "$n" auto "registered as a worktree but its folder is gone" "git -C $QMAIN worktree remove --force $(shq "$wt_path")"
         fi
     else
         norm "$wt_path" >> "$TMP/wt-paths"
         [ -n "$wt_branch" ] && printf '%s\n' "$wt_branch" >> "$TMP/wt-branches"
         [ -d "$wt_path" ] && [ -n "$(git -C "$wt_path" status --porcelain 2>/dev/null | head -n1)" ] && dirty=1
-        rm_cmd="git -C \"$MAIN\" worktree remove \"$wt_path\" && git -C \"$MAIN\" worktree prune"
-        br_cmd=""; [ -n "$wt_branch" ] && br_cmd=" && git -C \"$MAIN\" branch -D \"$wt_branch\""
-        [ "$wt_locked" = "1" ] && rm_cmd="git -C \"$MAIN\" worktree unlock \"$wt_path\" && $rm_cmd"
+        qpath=$(shq "$wt_path")
+        rm_cmd="git -C $QMAIN worktree remove $qpath && git -C $QMAIN worktree prune"
+        br_cmd=""; [ -n "$wt_branch" ] && br_cmd=" && git -C $QMAIN branch -D $(shq "$wt_branch")"
+        [ "$wt_locked" = "1" ] && rm_cmd="git -C $QMAIN worktree unlock $qpath && $rm_cmd"
         if [ -n "$wt_branch" ] && in_flight "$wt_branch"; then
             item wt-protected "$n" keep "branch $wt_branch belongs to an issue in flight (in-flight.json)" ""
         elif [ -n "$wt_branch" ] && protected_branch "$wt_branch"; then
@@ -255,7 +269,7 @@ checked_out() { grep -qxF "$1" "$TMP/wt-branches" 2>/dev/null; }
 g for-each-ref refs/heads --format='%(refname:short)%01%(upstream:short)%01%(upstream:track)%01%(committerdate:short)' 2>/dev/null > "$TMP/heads"
 while IFS=$'\001' read -r b up track date; do
     [ -n "$b" ] || continue
-    local_cmd="git -C \"$MAIN\" branch -D \"$b\""
+    local_cmd="git -C $QMAIN branch -D $(shq "$b")"
     if protected_branch "$b"; then
         case "$b" in "$DEFAULT"|audit/*|qa/*) continue ;; esac   # never listed, never offered
         if [ "$b" = "$RELEASE" ]; then item br-protected "$b" keep "the release branch, the one the project deploys from (never touched)" ""
@@ -289,7 +303,7 @@ if [ -n "$REMOTE" ]; then
         b="${rb#$REMOTE/}"
         case "$b" in "$DEFAULT"|audit/*|qa/*) continue ;; esac
         if [ -n "$RELEASE" ] && [ "$b" = "$RELEASE" ]; then item rb-protected "$rb" keep "the release branch, the one the project deploys from (never touched)" ""; continue; fi
-        remote_cmd="git -C \"$MAIN\" push \"$REMOTE\" --delete \"$b\""
+        remote_cmd="git -C $QMAIN push $QREMOTE --delete $(shq "$b")"
         if in_flight "$b"; then item rb-protected "$rb" keep "belongs to an issue in flight (in-flight.json)" ""; continue; fi
         st=$(pr_state "$b"); read -r pst pnum poid <<< "$st"
         who=$(owner "$ref")
@@ -318,15 +332,15 @@ if [ -d "$WT_ROOT" ]; then
                 case "$gitdir" in /*|[A-Za-z]:*) ;; *) gitdir="$p/$gitdir" ;; esac
                 if [ -d "$gitdir" ]; then item root-other "$p" keep "a worktree of another repository" ""
                 elif protected_folder "$p"; then item root-other "$p" keep "an audit or QA run's folder another skill may use (never touched)" ""
-                elif [ "$old" = "1" ]; then item root-orphan "$p" ask "was a worktree, but the repository it belonged to no longer knows it (its repository may only have moved)" "rm -rf \"$p\""
+                elif [ "$old" = "1" ]; then item root-orphan "$p" ask "was a worktree, but the repository it belonged to no longer knows it (its repository may only have moved)" "rm -rf $(shq "$p")"
                 else item root-recent "$p" keep "was a worktree, changed in the last $DAYS days" ""; fi
             elif [ -d "$p/.git" ]; then item root-other "$p" keep "a full clone of a repository" ""
             elif in_flight "$n"; then item root-other "$p" keep "folder of an issue in flight (in-flight.json)" ""
             elif protected_folder "$p"; then item root-other "$p" keep "an audit or QA run's folder another skill may use (never touched)" ""
-            elif [ "$old" = "1" ]; then item root-orphan "$p" ask "a plain folder, not a worktree, nothing in it changed for $DAYS days" "rm -rf \"$p\""
+            elif [ "$old" = "1" ]; then item root-orphan "$p" ask "a plain folder, not a worktree, nothing in it changed for $DAYS days" "rm -rf $(shq "$p")"
             else item root-recent "$p" keep "a plain folder changed in the last $DAYS days" ""; fi
         else
-            if [ "$old" = "1" ]; then item root-file "$p" auto "a loose file older than $DAYS days" "rm -f \"$p\""
+            if [ "$old" = "1" ]; then item root-file "$p" auto "a loose file older than $DAYS days" "rm -f $(shq "$p")"
             else item root-recent "$p" keep "a loose file changed in the last $DAYS days" ""; fi
         fi
     done
