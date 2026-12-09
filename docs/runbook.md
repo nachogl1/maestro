@@ -883,6 +883,15 @@ with their licence texts.
 - **Yes** deletes the skill's folder and refreshes the list; **No**, or closing the question, deletes nothing.
 - This works on Windows too: an earlier version failed there with "Skill path '…' is not a directory".
 
+## Infra: plugins are installed with Claude Code itself
+
+- The **Plugins & Skills** heading in the Infra tab has only its refresh button: the **Add plugin** button (the small
+  `+` beside it) and the plugin marketplace window it opened are gone. Maestro installs no plugins.
+- Install a plugin with Claude Code itself, then press refresh in **Plugins & Skills** to see it.
+- A plugin Maestro installed earlier through the marketplace is still listed and keeps its red bin button on hover:
+  clicking it uninstalls the plugin (its folder is removed) and refreshes the list.
+- Maestro no longer contacts `raw.githubusercontent.com` for a plugin list.
+
 ## Questions before deleting a note or transcript, checking out a commit, or closing an issue
 
 - Four actions now open a real **Yes / No** question first and do nothing until you answer:

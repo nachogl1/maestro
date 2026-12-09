@@ -7,7 +7,7 @@
 //! cache, working directory and saved record keys on the stripped spelling
 //! these helpers produce, so it lives in one place. Moved here unchanged from
 //! the Samurai file inventory and the Samurai injector (issue #610): MCP,
-//! plugins, the marketplace, files, scratch projects, the CLI, CLAUDE.md, MCP
+//! plugins, files, scratch projects, the CLI, CLAUDE.md, MCP
 //! settings, the Work Journal and the AI runner all depend on them.
 
 use std::path::{Path, PathBuf};
@@ -26,7 +26,7 @@ pub(crate) fn canonical_stripped(path: &Path) -> Option<PathBuf> {
 
 /// [`canonical_stripped`] as a STRING key, keeping the `io::Error` so a
 /// command can report why the path was refused. The one spelling every
-/// per-project cache (MCP, plugin, marketplace and session managers) keys
+/// per-project cache (MCP, plugin and session managers) keys
 /// on: a raw `fs::canonicalize(..).to_string_lossy()` kept the `\\?\`
 /// prefix on Windows, so the same project could sit under two keys next to
 /// code that strips it. The strip is [`strip_extended_length`]'s plain

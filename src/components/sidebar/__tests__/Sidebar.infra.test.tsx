@@ -104,17 +104,17 @@ describe("InfraTab (one group per open project)", () => {
     });
   });
 
-  // Two Plugins & Skills sections used to race the same marketplace fetch and
-  // re-trigger each other without end; the tab loads it once instead.
-  it("loads the marketplace once for the whole tab", async () => {
+  // Two Plugins & Skills sections used to race the same installed-plugins
+  // fetch and re-trigger each other without end; the tab loads it once instead.
+  it("loads the installed plugins once for the whole tab", async () => {
     render(<InfraTab />);
     fireEvent.click(screen.getByRole("button", { name: "other-app" }));
     await waitFor(() => {
       expect(invokedPaths("get_project_plugins")).toHaveLength(2);
     });
     await new Promise((resolve) => setTimeout(resolve, 50));
-    const marketplaceCalls = invokeMock.mock.calls.filter(([c]) => c === "get_marketplace_sources");
-    expect(marketplaceCalls).toHaveLength(1);
+    const installedCalls = invokeMock.mock.calls.filter(([c]) => c === "get_installed_plugins");
+    expect(installedCalls).toHaveLength(1);
   });
 
   it("tells assistive tech whether a group is expanded", () => {
@@ -254,5 +254,128 @@ describe("InfraTab skill deletion", () => {
     expect(askMock.mock.calls[0][0]).toContain("cannot be undone");
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(deletedSkillPaths()).toEqual([]);
+  });
+});
+
+describe("InfraTab plugins", () => {
+  const PLUGIN_ID = "legacy:tidy-plugin";
+  const PLUGIN_NAME = "tidy-plugin";
+  const RECORD_ID = "record-1";
+
+  /**
+   * Backend stand-in for one plugin whose source is `marketplace` and whose
+   * installed-plugin record sits in the app-data store file. Like the real
+   * backend, the record is in the installed list only once the persisted
+   * records were loaded, and both disappear once it is uninstalled.
+   */
+  function mockMarketplacePlugin(): void {
+    let loaded = false;
+    let uninstalled = false;
+    invokeMock.mockImplementation(async (cmd: string) => {
+      switch (cmd) {
+        case "get_mcp_status":
+          return { servers: [], connectors: [] };
+        case "load_installed_plugins":
+          loaded = true;
+          return undefined;
+        case "get_installed_plugins":
+          return loaded && !uninstalled
+            ? [
+                {
+                  id: RECORD_ID,
+                  name: PLUGIN_NAME,
+                  version: "1.0.0",
+                  source: "marketplace",
+                  marketplace_id: "example-marketplace",
+                  plugin_id: PLUGIN_ID,
+                  install_scope: "user",
+                  path: "/home/dev/.claude/plugins/tidy-plugin",
+                  installed_at: "2026-01-01T00:00:00Z",
+                  updated_at: null,
+                  skills: [],
+                  commands: [],
+                  mcp_servers: [],
+                  agents: [],
+                  hooks: [],
+                  is_enabled: true,
+                },
+              ]
+            : [];
+        case "uninstall_plugin":
+          uninstalled = true;
+          return undefined;
+        case "get_project_plugins":
+        case "refresh_project_plugins":
+          return {
+            skills: [],
+            plugins: uninstalled
+              ? []
+              : [
+                  {
+                    id: PLUGIN_ID,
+                    name: PLUGIN_NAME,
+                    version: "1.0.0",
+                    description: "",
+                    icon: null,
+                    plugin_source: "marketplace",
+                    url: "",
+                    cli_id: null,
+                    skills: [],
+                    mcp_servers: [],
+                    hooks: [],
+                    enabled_by_default: true,
+                    path: null,
+                  },
+                ],
+          };
+        default:
+          return [];
+      }
+    });
+  }
+
+  /** Opens the Plugins & Skills section from the chevron button before its label. */
+  function openPluginsSection(): void {
+    const sectionHeader = screen.getByText("Plugins & Skills").parentElement as HTMLElement;
+    fireEvent.click(within(sectionHeader).getAllByRole("button")[0]);
+  }
+
+  beforeEach(() => {
+    invokeMock.mockReset();
+    useWorkspaceStore.setState({ tabs: [buildTab()] });
+  });
+
+  it("offers no button to add a plugin", () => {
+    mockMarketplacePlugin();
+    render(<InfraTab />);
+    expect(screen.getByTitle("Refresh plugins")).toBeInTheDocument();
+    expect(screen.queryByTitle("Add plugin")).not.toBeInTheDocument();
+  });
+
+  it("uninstalls a marketplace plugin from its record and refreshes the list", async () => {
+    mockMarketplacePlugin();
+    render(<InfraTab />);
+    openPluginsSection();
+    // Wait until the persisted record is in the installed list, as it is after a restart.
+    await waitFor(() => {
+      const installedCalls = invokeMock.mock.calls.filter(([c]) => c === "get_installed_plugins");
+      expect(installedCalls.length).toBeGreaterThan(0);
+    });
+    fireEvent.click(await screen.findByTitle("Uninstall plugin"));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("uninstall_plugin", {
+        installedPluginId: RECORD_ID,
+      }),
+    );
+    await waitFor(() => expect(screen.queryByText(PLUGIN_NAME)).not.toBeInTheDocument());
+    const uninstallAt = invokeMock.mock.calls.findIndex(([c]) => c === "uninstall_plugin");
+    const refreshedAfter = invokeMock.mock.calls
+      .slice(uninstallAt + 1)
+      .map(([c]) => c)
+      .filter((c) => c === "refresh_project_plugins" || c === "get_installed_plugins");
+    expect(refreshedAfter).toEqual(
+      expect.arrayContaining(["refresh_project_plugins", "get_installed_plugins"]),
+    );
   });
 });
