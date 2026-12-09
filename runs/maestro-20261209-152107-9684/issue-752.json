@@ -40,14 +40,14 @@
       "area": "src-tauri/src/core/work_journal_run.rs",
       "what": "On a very busy Windows machine taskkill itself can take longer than its 5-second limit; the process tree of a timed-out Work Journal run is then never killed and ping or claude children keep running.",
       "why": "Seen only in heavy uncapped load runs; a proper fix needs a direct Windows API call, which means a new dependency and a decision record.",
-      "owner": "unowned — next harvest"
+      "owner": "dropped by the maintainer in chat on 2026-12-09"
     },
     {
       "severity": "medium",
       "area": "src-tauri/src/git/, src-tauri/src/commands/worktree, src-tauri/src/core/worktree_manager",
       "what": "Under six full Rust suites at once four worktree and git tests failed once each (test_all_worktrees_status_covers_every_worktree, test_worktree_list_detached_head, test_prepare_reuses_existing_managed_worktree, test_create_skips_main_worktree_check); a later run on a busy machine could stop on them.",
       "why": "Outside this issue's seam; none failed in a capped round.",
-      "owner": "unowned — next harvest"
+      "owner": "dropped by the maintainer in chat on 2026-12-09"
     }
   ]
 }

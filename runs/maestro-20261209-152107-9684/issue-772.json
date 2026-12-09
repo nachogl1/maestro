@@ -1,0 +1,44 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 772,
+  "title": "Remove the unused installed-plugin records code left after the marketplace removal",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-09T18:44:44Z",
+  "finished_at": "2026-12-09T19:19:58Z",
+  "outcome": "merged",
+  "pr": 773,
+  "summary": "The installed-plugin records path kept by the marketplace removal could not be reached with real data, so it was removed: three commands, the records manager, the front-end store and the record branch of the Infra uninstall. Deleting an installed plugin works as before; a legacy entry whose bin did nothing shows no bin. The app no longer touches the app-data file marketplace.json.",
+  "agents": [
+    {
+      "name": "dev-772",
+      "model": "opus",
+      "tokens_total": 183176,
+      "tokens_source": "tool"
+    },
+    {
+      "name": "review-772-r1",
+      "model": "opus",
+      "tokens_total": 163650,
+      "tokens_source": "tool"
+    },
+    {
+      "name": "review-772-r2",
+      "model": "opus",
+      "tokens_total": 132069,
+      "tokens_source": "tool"
+    }
+  ],
+  "phases": {
+    "qa_seconds": 0,
+    "dev_seconds": 1591,
+    "review_seconds": 354,
+    "ci_seconds": 0
+  },
+  "rounds": {
+    "review": 2,
+    "ci": 2
+  },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": []
+}

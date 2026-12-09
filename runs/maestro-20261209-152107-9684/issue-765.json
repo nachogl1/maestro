@@ -40,14 +40,14 @@
       "area": "src/components/sidebar/InfraTab.tsx, src-tauri/src/core/installed_plugins_manager.rs",
       "what": "The record-based uninstall path (handleUninstallPlugin -> uninstall_plugin -> the installed_plugins records in marketplace.json) is reached only by a source-marketplace entry from a project's legacy .plugins.json, whose id (legacy:<key>) and null path cannot match a record the app wrote; with real data it never uninstalls anything, and real uninstalls go through delete_plugin. The kept code and its test describe a path nobody can reach.",
       "why": "The issue required this path to stay; wiring it to real data or removing it is a decision outside the story.",
-      "owner": "unowned — next harvest"
+      "owner": "settled by issue 772 (remove the unused installed-plugin records code), merged in this run"
     },
     {
       "severity": "medium",
       "area": "src/components/sidebar/InfraTab.tsx, src-tauri/src/core/plugin_manager.rs",
       "what": "Deleting an installed plugin through its bin button removes its folder but leaves its old record in the app-data store file marketplace.json; the stale record is clutter that a later reader of the file would take for an installed plugin.",
       "why": "Changing how plugins are deleted was out of scope for the story.",
-      "owner": "unowned — next harvest"
+      "owner": "settled by issue 772 (remove the unused installed-plugin records code), merged in this run"
     }
   ]
 }

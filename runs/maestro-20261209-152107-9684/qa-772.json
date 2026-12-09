@@ -1,0 +1,26 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 772,
+  "title": "Remove the unused installed-plugin records code left after the marketplace removal",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 773,
+  "merged_at": "2026-12-09T19:19:11Z",
+  "merge_commit": "4481bf3662c1ce08d1cd2da16a40e832fa24f672",
+  "seam": "src/components/sidebar/InfraTab.tsx",
+  "story": "The Infra tab no longer loads Maestro's old installed-plugin records from the app-data file marketplace.json, and Maestro no longer touches that file. Deleting a plugin from its folder works as before. A plugin listed only by a project's old .plugins.json no longer shows a bin button that did nothing. This replaces the record-based uninstall check of the story that removed the marketplace window (issue 765, key infra/uninstall-marketplace-plugin), which no longer applies.",
+  "checks": [
+    {
+      "key": "infra/uninstall-marketplace-plugin",
+      "criterion": "A plugin entry that cannot be deleted (a legacy .plugins.json entry with no folder) shows no bin button.",
+      "steps": "In a scratch project, create .plugins.json holding {\"plugins\":{\"demo-old\":{\"name\":\"demo-old\",\"version\":\"1.0.0\",\"source\":\"marketplace\",\"skills\":[],\"mcp_servers\":[],\"hooks\":[]}},\"skills\":{}}. Open the project in a test copy of Maestro, go to the Infra tab, expand Plugins & Skills, and hover the demo-old row.",
+      "expected": "No red bin button on demo-old."
+    },
+    {
+      "key": "sidebar-infra/delete-installed-plugin",
+      "criterion": "A plugin folder directly inside ~/.claude/plugins that holds a .claude-plugin/plugin.json can be deleted from the Infra tab, and the list refreshes. A plugin installed with Claude Code itself shows no bin button.",
+      "steps": "Create the made-up folder ~/.claude/plugins/demo-plugin/.claude-plugin/plugin.json holding {\"name\":\"demo-plugin\",\"version\":\"1.0.0\"}. In the Infra tab, open Plugins & Skills, press refresh, hover demo-plugin and click its red bin.",
+      "expected": "demo-plugin disappears from the list and its folder is gone. Any plugin installed with Claude Code shows no bin button on hover."
+    }
+  ],
+  "no_qa_reason": null
+}
