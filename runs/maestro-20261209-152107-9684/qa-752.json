@@ -1,0 +1,13 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 752,
+  "title": "Bug: the Windows test for a timed-out Work Journal run fails now and then",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 766,
+  "merged_at": "2026-12-09T16:20:59Z",
+  "merge_commit": "d7915e2f9d0045ebcc3b962a45f10b44b9a9ff9c",
+  "seam": "src-tauri/src/core/work_journal_run.rs",
+  "story": "Nothing a user can see changed. When a Work Journal run times out on Windows, the app now waits until the run's child processes are really gone before it reports the run as stopped; before, it could report that a moment too early.",
+  "checks": [],
+  "no_qa_reason": "The change is only how a background tree kill waits; nobody can see or drive it in the app."
+}
