@@ -888,9 +888,11 @@ with their licence texts.
 - The **Plugins & Skills** heading in the Infra tab has only its refresh button: the **Add plugin** button (the small
   `+` beside it) and the plugin marketplace window it opened are gone. Maestro installs no plugins.
 - Install a plugin with Claude Code itself, then press refresh in **Plugins & Skills** to see it.
-- A plugin in its own folder under `~/.claude/plugins` (one Maestro installed earlier through the marketplace
-  included) shows a red bin button on hover: clicking it deletes that folder and refreshes the list.
-- A plugin listed only by a project's old `.plugins.json` file has no folder to delete, so it shows no bin button.
+- A plugin folder directly inside `~/.claude/plugins` that holds a `.claude-plugin/plugin.json` (one Maestro
+  installed earlier through the marketplace included) shows a red bin button on hover: clicking it deletes that
+  folder and refreshes the list.
+- A plugin installed with Claude Code itself shows no bin button, and neither does a plugin listed only by a
+  project's old `.plugins.json` file.
 - Maestro no longer reads or writes its old app-data file `marketplace.json`; the file is left as it is.
 - Maestro no longer contacts `raw.githubusercontent.com` for a plugin list.
 
