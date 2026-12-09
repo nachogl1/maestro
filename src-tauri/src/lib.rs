@@ -24,7 +24,6 @@ fn take_pending_cli_path(state: State<'_, PendingCliPath>) -> Option<String> {
     state.0.lock().ok().and_then(|mut g| g.take())
 }
 
-use core::installed_plugins_manager::InstalledPluginsManager;
 use core::mcp_manager::McpManager;
 use core::plugin_manager::PluginManager;
 use core::session_manager::SessionManager;
@@ -343,7 +342,6 @@ pub fn run() {
                     });
             }
         })
-        .manage(InstalledPluginsManager::default())
         .manage(McpManager::new())
         .manage(PluginManager::new())
         .manage(ProcessManager::new())
@@ -479,10 +477,6 @@ pub fn run() {
             commands::plugin::delete_plugin,
             commands::plugin::save_branch_config,
             commands::plugin::load_branch_config,
-            // Installed-plugin commands
-            commands::installed_plugins::load_installed_plugins,
-            commands::installed_plugins::get_installed_plugins,
-            commands::installed_plugins::uninstall_plugin,
             // ClaudeMd commands
             commands::claudemd::list_context_docs,
             commands::claudemd::read_context_doc,

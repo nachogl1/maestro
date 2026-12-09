@@ -104,19 +104,6 @@ describe("InfraTab (one group per open project)", () => {
     });
   });
 
-  // Two Plugins & Skills sections used to race the same installed-plugins
-  // fetch and re-trigger each other without end; the tab loads it once instead.
-  it("loads the installed plugins once for the whole tab", async () => {
-    render(<InfraTab />);
-    fireEvent.click(screen.getByRole("button", { name: "other-app" }));
-    await waitFor(() => {
-      expect(invokedPaths("get_project_plugins")).toHaveLength(2);
-    });
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    const installedCalls = invokeMock.mock.calls.filter(([c]) => c === "get_installed_plugins");
-    expect(installedCalls).toHaveLength(1);
-  });
-
   it("tells assistive tech whether a group is expanded", () => {
     render(<InfraTab />);
     expect(screen.getByRole("button", { name: "maestro" })).toHaveAttribute(
@@ -258,75 +245,63 @@ describe("InfraTab skill deletion", () => {
 });
 
 describe("InfraTab plugins", () => {
-  const PLUGIN_ID = "legacy:tidy-plugin";
-  const PLUGIN_NAME = "tidy-plugin";
-  const RECORD_ID = "record-1";
+  const INSTALLED_NAME = "tidy-plugin";
+  const INSTALLED_PATH = "/home/dev/.claude/plugins/tidy-plugin";
+  const LEGACY_NAME = "old-plugin";
 
   /**
-   * Backend stand-in for one plugin whose source is `marketplace` and whose
-   * installed-plugin record sits in the app-data store file. Like the real
-   * backend, the record is in the installed list only once the persisted
-   * records were loaded, and both disappear once it is uninstalled.
+   * Backend stand-in for two plugins: one installed in a folder under
+   * `~/.claude/plugins`, which disappears once deleted, and one listed by a
+   * project's legacy `.plugins.json` with source `marketplace` and no folder.
    */
-  function mockMarketplacePlugin(): void {
-    let loaded = false;
-    let uninstalled = false;
+  function mockPlugins(): void {
+    let deleted = false;
     invokeMock.mockImplementation(async (cmd: string) => {
       switch (cmd) {
         case "get_mcp_status":
           return { servers: [], connectors: [] };
-        case "load_installed_plugins":
-          loaded = true;
-          return undefined;
-        case "get_installed_plugins":
-          return loaded && !uninstalled
-            ? [
-                {
-                  id: RECORD_ID,
-                  name: PLUGIN_NAME,
-                  version: "1.0.0",
-                  source: "marketplace",
-                  marketplace_id: "example-marketplace",
-                  plugin_id: PLUGIN_ID,
-                  install_scope: "user",
-                  path: "/home/dev/.claude/plugins/tidy-plugin",
-                  installed_at: "2026-01-01T00:00:00Z",
-                  updated_at: null,
-                  skills: [],
-                  commands: [],
-                  mcp_servers: [],
-                  agents: [],
-                  hooks: [],
-                  is_enabled: true,
-                },
-              ]
-            : [];
-        case "uninstall_plugin":
-          uninstalled = true;
+        case "delete_plugin":
+          deleted = true;
           return undefined;
         case "get_project_plugins":
         case "refresh_project_plugins":
           return {
             skills: [],
-            plugins: uninstalled
-              ? []
-              : [
-                  {
-                    id: PLUGIN_ID,
-                    name: PLUGIN_NAME,
-                    version: "1.0.0",
-                    description: "",
-                    icon: null,
-                    plugin_source: "marketplace",
-                    url: "",
-                    cli_id: null,
-                    skills: [],
-                    mcp_servers: [],
-                    hooks: [],
-                    enabled_by_default: true,
-                    path: null,
-                  },
-                ],
+            plugins: [
+              ...(deleted
+                ? []
+                : [
+                    {
+                      id: `plugin:${INSTALLED_NAME}`,
+                      name: INSTALLED_NAME,
+                      version: "1.0.0",
+                      description: "",
+                      icon: null,
+                      plugin_source: "installed",
+                      cli_id: null,
+                      skills: [],
+                      mcp_servers: [],
+                      hooks: [],
+                      enabled_by_default: true,
+                      path: INSTALLED_PATH,
+                    },
+                  ]),
+              {
+                id: `legacy:${LEGACY_NAME}`,
+                name: LEGACY_NAME,
+                version: "1.0.0",
+                description: "",
+                icon: null,
+                plugin_source: "marketplace",
+                url: "",
+                cli_id: null,
+                skills: [],
+                mcp_servers: [],
+                hooks: [],
+                enabled_by_default: true,
+                path: null,
+              },
+            ],
           };
         default:
           return [];
@@ -340,42 +315,45 @@ describe("InfraTab plugins", () => {
     fireEvent.click(within(sectionHeader).getAllByRole("button")[0]);
   }
 
+  /** The list row that shows the plugin named `name`. */
+  async function pluginRow(name: string): Promise<HTMLElement> {
+    return (await screen.findByText(name)).closest("div") as HTMLElement;
+  }
+
   beforeEach(() => {
     invokeMock.mockReset();
     useWorkspaceStore.setState({ tabs: [buildTab()] });
   });
 
   it("offers no button to add a plugin", () => {
-    mockMarketplacePlugin();
+    mockPlugins();
     render(<InfraTab />);
     expect(screen.getByTitle("Refresh plugins")).toBeInTheDocument();
     expect(screen.queryByTitle("Add plugin")).not.toBeInTheDocument();
   });
 
-  it("uninstalls a marketplace plugin from its record and refreshes the list", async () => {
-    mockMarketplacePlugin();
+  it("deletes an installed plugin's folder and refreshes the list", async () => {
+    mockPlugins();
     render(<InfraTab />);
     openPluginsSection();
-    // Wait until the persisted record is in the installed list, as it is after a restart.
-    await waitFor(() => {
-      const installedCalls = invokeMock.mock.calls.filter(([c]) => c === "get_installed_plugins");
-      expect(installedCalls.length).toBeGreaterThan(0);
-    });
-    fireEvent.click(await screen.findByTitle("Uninstall plugin"));
+    fireEvent.click(within(await pluginRow(INSTALLED_NAME)).getByTitle("Uninstall plugin"));
 
     await waitFor(() =>
-      expect(invokeMock).toHaveBeenCalledWith("uninstall_plugin", {
-        installedPluginId: RECORD_ID,
-      }),
+      expect(invokeMock).toHaveBeenCalledWith("delete_plugin", { pluginPath: INSTALLED_PATH }),
     );
-    await waitFor(() => expect(screen.queryByText(PLUGIN_NAME)).not.toBeInTheDocument());
-    const uninstallAt = invokeMock.mock.calls.findIndex(([c]) => c === "uninstall_plugin");
-    const refreshedAfter = invokeMock.mock.calls
-      .slice(uninstallAt + 1)
-      .map(([c]) => c)
-      .filter((c) => c === "refresh_project_plugins" || c === "get_installed_plugins");
-    expect(refreshedAfter).toEqual(
-      expect.arrayContaining(["refresh_project_plugins", "get_installed_plugins"]),
-    );
+    await waitFor(() => expect(screen.queryByText(INSTALLED_NAME)).not.toBeInTheDocument());
+    const deletedAt = invokeMock.mock.calls.findIndex(([c]) => c === "delete_plugin");
+    const refreshedAfter = invokeMock.mock.calls.slice(deletedAt + 1).map(([c]) => c);
+    expect(refreshedAfter).toContain("refresh_project_plugins");
+  });
+
+  // A legacy `.plugins.json` entry has no folder to delete, so a bin button on
+  // it would do nothing when clicked.
+  it("offers no bin button on a legacy plugin entry that has no folder", async () => {
+    mockPlugins();
+    render(<InfraTab />);
+    openPluginsSection();
+    const legacyRow = await pluginRow(LEGACY_NAME);
+    expect(within(legacyRow).queryByTitle("Uninstall plugin")).not.toBeInTheDocument();
   });
 });

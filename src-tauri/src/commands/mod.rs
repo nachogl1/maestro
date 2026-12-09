@@ -10,7 +10,6 @@ pub mod github;
 pub mod hooks;
 pub mod initial_prompt;
 pub mod injector;
-pub mod installed_plugins;
 pub mod legal;
 pub mod mcp;
 pub mod permissions;

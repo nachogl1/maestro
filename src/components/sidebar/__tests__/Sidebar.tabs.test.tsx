@@ -106,7 +106,6 @@ function mockInvoke() {
       case "get_custom_mcp_servers":
       case "get_project_mcp_servers":
       case "refresh_project_mcp_servers":
-      case "get_installed_plugins":
         return [];
       case "get_project_plugins":
       case "refresh_project_plugins":

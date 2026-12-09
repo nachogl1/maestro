@@ -27,7 +27,6 @@ import { normalizePath, samePath } from "@/lib/path";
 import type { PluginConfig, SkillConfig, SkillSource } from "@/lib/plugins";
 import { projectColorFor } from "@/lib/projectColor";
 import { useProjectColors } from "@/lib/useProjectColors";
-import { useInstalledPluginsStore } from "@/stores/useInstalledPluginsStore";
 import { useMcpStore } from "@/stores/useMcpStore";
 import { usePluginStore } from "@/stores/usePluginStore";
 import { useWorkspaceStore, type WorkspaceTab } from "@/stores/useWorkspaceStore";
@@ -69,7 +68,6 @@ export function InfraTab() {
   const tabs = useWorkspaceStore((s) => s.tabs);
   const projectColors = useProjectColors();
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  const initializeInstalledPlugins = useInstalledPluginsStore((s) => s.initialize);
 
   const projects = useMemo(() => dedupeProjects(tabs), [tabs]);
 
@@ -82,14 +80,6 @@ export function InfraTab() {
       return kept.length === Object.keys(prev).length ? prev : Object.fromEntries(kept);
     });
   }, [projects]);
-
-  // The installed-plugin records back the uninstall buttons in every group's
-  // Plugins & Skills list: load them once for the tab, not once per project
-  // section (two sections racing the same fetch re-triggered each other
-  // without end).
-  useEffect(() => {
-    void initializeInstalledPlugins();
-  }, [initializeInstalledPlugins]);
 
   // No open project: the sections fall back to the user-level config alone.
   if (projects.length === 0) return <InfraSections projectPath="" />;
@@ -789,8 +779,6 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
     deletePlugin,
     deletingPluginId,
   } = usePluginStore();
-  const { uninstallPluginById, uninstallingPluginId, installedPlugins, fetchInstalledPlugins } =
-    useInstalledPluginsStore();
   const skills = projectPath ? (projectSkills[projectPath] ?? []) : [];
   const plugins = projectPath ? (projectPlugins[projectPath] ?? []) : [];
   const loading = projectPath ? (isLoading[projectPath] ?? false) : false;
@@ -854,50 +842,14 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
     }
   }, [projectPath, refreshProjectPlugins]);
 
-  // Handle uninstalling a plugin (installed or marketplace)
+  // Handle uninstalling a plugin installed in a folder under ~/.claude/plugins/
   const handleUninstallPlugin = useCallback(
-    async (
-      e: React.MouseEvent,
-      pluginId: string,
-      pluginPath: string | null,
-      pluginSource: string,
-    ) => {
+    async (e: React.MouseEvent, pluginId: string, pluginPath: string) => {
       e.stopPropagation();
-
-      // For "installed" plugins (manually installed to ~/.claude/plugins/), delete directly
-      if (pluginSource === "installed" && pluginPath && projectPath) {
-        await deletePlugin(pluginId, pluginPath, projectPath);
-        return;
-      }
-
-      // For plugins whose source is "marketplace", uninstall through their installed-plugin record
-      const installedPlugin = installedPlugins.find(
-        (p) => p.path === pluginPath || p.plugin_id === pluginId || p.id === pluginId,
-      );
-      if (installedPlugin) {
-        await uninstallPluginById(installedPlugin.id);
-        // Refresh both the installed-plugin records and the plugins list
-        await fetchInstalledPlugins();
-        if (projectPath) {
-          await refreshProjectPlugins(projectPath);
-        }
-      } else {
-        console.warn("Could not find installed plugin to uninstall:", {
-          pluginId,
-          pluginPath,
-          pluginSource,
-          installedPlugins,
-        });
-      }
+      if (!projectPath) return;
+      await deletePlugin(pluginId, pluginPath, projectPath);
     },
-    [
-      installedPlugins,
-      uninstallPluginById,
-      fetchInstalledPlugins,
-      projectPath,
-      refreshProjectPlugins,
-      deletePlugin,
-    ],
+    [projectPath, deletePlugin],
   );
 
   // Handle deleting a standalone skill
@@ -919,10 +871,10 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
     [deleteSkill, projectPath],
   );
 
-  // Check if a plugin can be uninstalled (installed or marketplace, not builtin)
-  const canUninstallPlugin = (plugin: (typeof plugins)[0]) => {
-    return plugin.plugin_source === "installed" || plugin.plugin_source === "marketplace";
-  };
+  // The folder an uninstall would delete: only an installed plugin has one
+  // Maestro may remove (a legacy .plugins.json entry has no folder).
+  const uninstallPath = (plugin: PluginConfig): string | null =>
+    plugin.plugin_source === "installed" ? plugin.path : null;
 
   // Check if a skill can be deleted (project or personal, not plugin-owned or legacy)
   const canDeleteSkill = (skill: (typeof skills)[0]) => {
@@ -999,14 +951,8 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
                   const renderPluginRow = (plugin: PluginConfig) => {
                     const pluginSkills = pluginSkillsMap.get(plugin.name) ?? [];
                     const isPluginExpanded = expandedPlugins.has(plugin.id);
-                    // Check if plugin is being uninstalled/deleted
-                    const matchingInstalled = installedPlugins.find(
-                      (p) =>
-                        p.path === plugin.path || p.plugin_id === plugin.id || p.id === plugin.id,
-                    );
-                    const isUninstalling =
-                      deletingPluginId === plugin.id ||
-                      (matchingInstalled && uninstallingPluginId === matchingInstalled.id);
+                    const pluginPath = uninstallPath(plugin);
+                    const isUninstalling = deletingPluginId === plugin.id;
 
                     return (
                       <div key={plugin.id}>
@@ -1040,17 +986,10 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
                             </span>
                           )}
                           <span className="text-[10px] text-maestro-muted">v{plugin.version}</span>
-                          {canUninstallPlugin(plugin) && (
+                          {pluginPath && (
                             <button
                               type="button"
-                              onClick={(e) =>
-                                handleUninstallPlugin(
-                                  e,
-                                  plugin.id,
-                                  plugin.path,
-                                  plugin.plugin_source,
-                                )
-                              }
+                              onClick={(e) => handleUninstallPlugin(e, plugin.id, pluginPath)}
                               disabled={isUninstalling}
                               className="shrink-0 rounded p-0.5 opacity-0 group-hover:opacity-100 hover:bg-maestro-red/10 transition-opacity"
                               title="Uninstall plugin"
