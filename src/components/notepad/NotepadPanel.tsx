@@ -1,3 +1,4 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import { Plus, Trash2, X } from "lucide-react";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NotesEditor } from "@/components/notepad/NotesEditor";
@@ -169,13 +170,17 @@ export function NotepadPanel() {
     flushTimerRef.current = setTimeout(flushPending, 400);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (suppressClickRef.current) return;
     flushPending();
     // Notes can contain useful content — confirm before nuking.
     const note = notes.find((n) => n.id === id);
     const title = note?.title ?? "this note";
-    if (!window.confirm(`Delete "${title}"? Its content will be lost.`)) return;
+    const confirmed = await ask(`Delete "${title}"? Its content will be lost.`, {
+      title: "Delete Note",
+      kind: "warning",
+    }).catch(() => false);
+    if (!confirmed) return;
     deleteNote(id);
   };
 

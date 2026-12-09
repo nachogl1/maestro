@@ -1,3 +1,4 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import { CheckCircle2, CircleDot, ExternalLink, Loader2, MessageSquare, X } from "lucide-react";
 import { useState } from "react";
 import { useGitHubStore } from "../../../stores/useGitHubStore";
@@ -41,9 +42,11 @@ export function IssueDetailPanel({ repoPath, onClose }: IssueDetailPanelProps) {
   const StateIcon = isOpen ? CircleDot : CheckCircle2;
 
   const handleClose = async () => {
-    if (!window.confirm("Are you sure you want to close this issue?")) {
-      return;
-    }
+    const confirmed = await ask("Are you sure you want to close this issue?", {
+      title: "Close Issue",
+      kind: "warning",
+    }).catch(() => false);
+    if (!confirmed) return;
     setIsClosing(true);
     try {
       await closeIssue(repoPath, selectedIssue.number);

@@ -882,3 +882,14 @@ with their licence texts.
   because Maestro removes the skill's whole folder for good (it does not go to the Recycle Bin).
 - **Yes** deletes the skill's folder and refreshes the list; **No**, or closing the question, deletes nothing.
 - This works on Windows too: an earlier version failed there with "Skill path '…' is not a directory".
+
+## Questions before deleting a note or transcript, checking out a commit, or closing an issue
+
+- Four actions now open a real **Yes / No** question first and do nothing until you answer:
+  - **Notes:** the cross on a note's tab, or the bin above the open note, asks **Delete Note** (its content is lost).
+  - **New terminal card:** the bin on a session under **Resume Previous Session** asks **Delete Session** (the
+    transcript cannot be recovered).
+  - **Git panel → Commits:** **Checkout** in a commit's details asks **Checkout Commit** (a detached HEAD).
+  - **Git panel → Issues:** **Close Issue** in an issue's details asks **Close Issue**.
+- **Yes** does the action as before; **No**, or closing the question, changes nothing.
+- An earlier version showed no question at all in the desktop app and went ahead at once, as if you had said yes.
