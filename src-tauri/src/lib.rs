@@ -24,7 +24,7 @@ fn take_pending_cli_path(state: State<'_, PendingCliPath>) -> Option<String> {
     state.0.lock().ok().and_then(|mut g| g.take())
 }
 
-use core::marketplace_manager::MarketplaceManager;
+use core::installed_plugins_manager::InstalledPluginsManager;
 use core::mcp_manager::McpManager;
 use core::plugin_manager::PluginManager;
 use core::session_manager::SessionManager;
@@ -343,7 +343,7 @@ pub fn run() {
                     });
             }
         })
-        .manage(MarketplaceManager::new())
+        .manage(InstalledPluginsManager::default())
         .manage(McpManager::new())
         .manage(PluginManager::new())
         .manage(ProcessManager::new())
@@ -479,18 +479,10 @@ pub fn run() {
             commands::plugin::delete_plugin,
             commands::plugin::save_branch_config,
             commands::plugin::load_branch_config,
-            // Marketplace commands
-            commands::marketplace::load_marketplace_data,
-            commands::marketplace::get_marketplace_sources,
-            commands::marketplace::add_marketplace_source,
-            commands::marketplace::remove_marketplace_source,
-            commands::marketplace::toggle_marketplace_source,
-            commands::marketplace::refresh_marketplace,
-            commands::marketplace::refresh_all_marketplaces,
-            commands::marketplace::get_available_plugins,
-            commands::marketplace::get_installed_plugins,
-            commands::marketplace::install_marketplace_plugin,
-            commands::marketplace::uninstall_plugin,
+            // Installed-plugin commands
+            commands::installed_plugins::load_installed_plugins,
+            commands::installed_plugins::get_installed_plugins,
+            commands::installed_plugins::uninstall_plugin,
             // ClaudeMd commands
             commands::claudemd::list_context_docs,
             commands::claudemd::read_context_doc,

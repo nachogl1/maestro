@@ -115,8 +115,8 @@ Where the two differ on something section 4 covers, section 4 holds.
 
 ### 3.6 Infra: plugins, skills and MCP servers
 
-- Infra (panel) manages Claude plugins and skills, a plugin marketplace, context documents (`CLAUDE.md`) and
-  MCP servers per project by scope (Project `.mcp.json`, User and Local `~/.claude.json`, or Maestro custom).
+- Infra (panel) manages Claude plugins and skills, context documents (`CLAUDE.md`) and MCP servers per project by
+  scope (Project `.mcp.json`, User and Local `~/.claude.json`, or Maestro custom).
 - **Boundary:** edits go to Claude Code's real configuration files; only the addressed entry changes, the first write
   of a run makes a `.maestro-backup` copy, and writes are atomic. What Maestro writes there is never widened without a
   ticket. At session launch Maestro adds its status server to the session folder's `.mcp.json`, plus any of the
@@ -196,8 +196,8 @@ to be built. The sub-section numbers stay as they are, because code comments cit
 ### 4.2 Terminal header
 
 - The header follows its column width: when narrow, park, pin, zoom and font size fold into one `⋯` menu (close
-  stays), the branch hides first, then the project, the name last; the context warning becomes a red icon after the
-  name ([Many terminals in several columns](https://github.com/nachogl1/maestro/issues/535)).
+  stays), the branch hides first, then the project, the name last; the red context warning icon stays
+  right after the name ([Many terminals in several columns](https://github.com/nachogl1/maestro/issues/535)).
 - An amber message icon with a count shows after the name when the Injector or a trigger sent the terminal a message;
   hover lists sender, time and first line; a click clears it; memory only
   ([Injected messages: a warning on the terminal header](https://github.com/nachogl1/maestro/issues/537)).
@@ -391,6 +391,8 @@ to be built. The sub-section numbers stay as they are, because code comments cit
 - Choosing labels in Settings and combined-label rules for the PROJECTS pill.
 - Saving terminal output in the trigger history.
 - Saving a plain shell terminal's screen text for crash recovery (constant disk writes; it may hold secrets).
+- A plugin marketplace. Maestro installs no plugins: they are installed with Claude Code itself, and Maestro shows
+  and manages what is installed.
 
 ## 6. Acceptance bar
 

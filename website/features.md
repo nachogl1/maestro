@@ -89,9 +89,9 @@ back after a restart.
 - **Work Journal**: see below.
 - **Injector (Alt+4)**: messages and triggers, see above.
 - **Workshop**: a weekly Claude Code `/insights` report with its run history, off until you allow it.
-- **Infra (Alt+2)**: Claude Code plugins, skills, a plugin marketplace, `CLAUDE.md` files and MCP servers per
-  project. Edits go to Claude Code's own configuration files; only the entry you change is touched, and the first
-  write makes a backup copy.
+- **Infra (Alt+2)**: Claude Code plugins, skills, `CLAUDE.md` files and MCP servers per project. Plugins are
+  installed with Claude Code itself; Infra lists them. Edits go to Claude Code's own configuration files; only the
+  entry you change is touched, and the first write makes a backup copy.
 - **Settings (Alt+3)**: opens the Settings dialog and lists the running agents.
 
 ## GitHub and the issue map

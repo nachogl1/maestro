@@ -11,7 +11,6 @@ import {
   Loader2,
   Package,
   Plus,
-  PlusCircle,
   Power,
   RefreshCw,
   Server,
@@ -21,7 +20,6 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ContextDocEditorModal } from "@/components/claudemd";
-import { MarketplaceBrowser } from "@/components/marketplace";
 import { McpServerEditorModal } from "@/components/mcp";
 import { type ContextDoc, listContextDocs, readContextDoc } from "@/lib/claudemd";
 import type { McpConnector, McpCustomServer, McpManagedServer } from "@/lib/mcp";
@@ -29,7 +27,7 @@ import { normalizePath, samePath } from "@/lib/path";
 import type { PluginConfig, SkillConfig, SkillSource } from "@/lib/plugins";
 import { projectColorFor } from "@/lib/projectColor";
 import { useProjectColors } from "@/lib/useProjectColors";
-import { useMarketplaceStore } from "@/stores/useMarketplaceStore";
+import { useInstalledPluginsStore } from "@/stores/useInstalledPluginsStore";
 import { useMcpStore } from "@/stores/useMcpStore";
 import { usePluginStore } from "@/stores/usePluginStore";
 import { useWorkspaceStore, type WorkspaceTab } from "@/stores/useWorkspaceStore";
@@ -71,7 +69,7 @@ export function InfraTab() {
   const tabs = useWorkspaceStore((s) => s.tabs);
   const projectColors = useProjectColors();
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  const fetchMarketplace = useMarketplaceStore((s) => s.fetchAll);
+  const initializeInstalledPlugins = useInstalledPluginsStore((s) => s.initialize);
 
   const projects = useMemo(() => dedupeProjects(tabs), [tabs]);
 
@@ -85,12 +83,13 @@ export function InfraTab() {
     });
   }, [projects]);
 
-  // Marketplace data backs the uninstall buttons in every group's Plugins &
-  // Skills list: load it once for the tab, not once per project section (two
-  // sections racing the same fetch re-triggered each other without end).
+  // The installed-plugin records back the uninstall buttons in every group's
+  // Plugins & Skills list: load them once for the tab, not once per project
+  // section (two sections racing the same fetch re-triggered each other
+  // without end).
   useEffect(() => {
-    void fetchMarketplace();
-  }, [fetchMarketplace]);
+    void initializeInstalledPlugins();
+  }, [initializeInstalledPlugins]);
 
   // No open project: the sections fall back to the user-level config alone.
   if (projects.length === 0) return <InfraSections projectPath="" />;
@@ -778,7 +777,6 @@ function getSkillSourceBadge(source: SkillSource): {
 function PluginsSection({ projectPath }: { projectPath: string }) {
   const [expanded, setExpanded] = useState(false);
   const [expandedPlugins, setExpandedPlugins] = useState<Set<string>>(new Set());
-  const [showMarketplace, setShowMarketplace] = useState(false);
 
   const {
     projectSkills,
@@ -791,12 +789,8 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
     deletePlugin,
     deletingPluginId,
   } = usePluginStore();
-  const {
-    uninstallPluginById,
-    uninstallingPluginId,
-    installedPlugins,
-    fetchAll: fetchMarketplace,
-  } = useMarketplaceStore();
+  const { uninstallPluginById, uninstallingPluginId, installedPlugins, fetchInstalledPlugins } =
+    useInstalledPluginsStore();
   const skills = projectPath ? (projectSkills[projectPath] ?? []) : [];
   const plugins = projectPath ? (projectPlugins[projectPath] ?? []) : [];
   const loading = projectPath ? (isLoading[projectPath] ?? false) : false;
@@ -876,14 +870,14 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
         return;
       }
 
-      // For "marketplace" plugins, use the marketplace uninstall
+      // For plugins whose source is "marketplace", uninstall through their installed-plugin record
       const installedPlugin = installedPlugins.find(
         (p) => p.path === pluginPath || p.plugin_id === pluginId || p.id === pluginId,
       );
       if (installedPlugin) {
         await uninstallPluginById(installedPlugin.id);
-        // Refresh both marketplace and plugins lists
-        await fetchMarketplace();
+        // Refresh both the installed-plugin records and the plugins list
+        await fetchInstalledPlugins();
         if (projectPath) {
           await refreshProjectPlugins(projectPath);
         }
@@ -899,7 +893,7 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
     [
       installedPlugins,
       uninstallPluginById,
-      fetchMarketplace,
+      fetchInstalledPlugins,
       projectPath,
       refreshProjectPlugins,
       deletePlugin,
@@ -970,14 +964,6 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
               size={12}
               className={`text-maestro-muted ${loading ? "animate-spin" : ""}`}
             />
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowMarketplace(true)}
-            className="rounded p-0.5 hover:bg-maestro-border/40"
-            title="Add plugin"
-          >
-            <PlusCircle size={12} className="text-maestro-accent" />
           </button>
         </div>
       </div>
@@ -1171,14 +1157,6 @@ function PluginsSection({ projectPath }: { projectPath: string }) {
             </>
           )}
         </div>
-      )}
-
-      {/* Marketplace Browser Modal */}
-      {showMarketplace && (
-        <MarketplaceBrowser
-          onClose={() => setShowMarketplace(false)}
-          currentProjectPath={projectPath}
-        />
       )}
     </div>
   );

@@ -55,8 +55,6 @@ Apart from the features above, Maestro reaches these places, and nothing else:
   uses, through your own git.
 - **GitHub Releases, for updates** (`github.com/nachogl1/maestro/releases`). Maestro checks there for a new version and
   downloads it from there. Turn off **Auto-check** in **Settings → Updates** to check only when you ask.
-- **GitHub, for the plugin marketplace** (`raw.githubusercontent.com`). Only when you refresh the marketplace, Maestro
-  reads each marketplace's plugin list; installing a plugin copies its repository with git.
 - **Granola, only if you add it.** When you have connected Granola in your Claude setup, the Work Journal's Claude run
   reads your meeting notes from Granola through your Claude CLI. Maestro itself never contacts Granola.
 
