@@ -1,3 +1,4 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import { AlertCircle, GitFork, Loader2, Terminal } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -201,8 +202,11 @@ export function GitGraphPanel({
     async (commitHash: string) => {
       if (!repoPath) return;
 
-      const confirm = window.confirm("This will checkout a detached HEAD. Continue?");
-      if (!confirm) return;
+      const confirmed = await ask("This will checkout a detached HEAD. Continue?", {
+        title: "Checkout Commit",
+        kind: "warning",
+      }).catch(() => false);
+      if (!confirmed) return;
 
       try {
         await checkoutBranch(repoPath, commitHash);

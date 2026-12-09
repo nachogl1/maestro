@@ -1,8 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ask } from "@tauri-apps/plugin-dialog";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IssueDetail } from "../../../../stores/useGitHubStore";
 import { useGitHubStore } from "../../../../stores/useGitHubStore";
+import { stubDialogPluginWindowConfirm } from "../../../../test/dialogPluginConfirm";
 import { IssueDetailPanel } from "../IssueDetailPanel";
 import { IssueRow } from "../IssueRow";
 
@@ -61,5 +63,57 @@ describe("IssueDetailPanel load failure and author", () => {
 
     expect(screen.getByText("Broken thing")).toBeInTheDocument();
     expect(screen.queryByText(/^by/)).not.toBeInTheDocument();
+  });
+});
+
+describe("IssueDetailPanel close issue question", () => {
+  let restoreConfirm: () => void;
+
+  beforeEach(() => {
+    invokeMock.mockReset();
+    vi.mocked(ask).mockReset();
+    restoreConfirm = stubDialogPluginWindowConfirm();
+    useGitHubStore.getState().reset();
+    useGitHubStore.setState({ selectedIssue: issue() });
+  });
+
+  afterEach(() => {
+    restoreConfirm();
+  });
+
+  it.each([
+    ["answers no", () => vi.mocked(ask).mockResolvedValue(false)],
+    [
+      "closes the question with an error",
+      () => vi.mocked(ask).mockRejectedValue(new Error("failed")),
+    ],
+  ])("leaves the issue open when the person %s", async (_label, answer) => {
+    answer();
+    render(<IssueDetailPanel repoPath="/repo" onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close Issue" }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(invokeMock).not.toHaveBeenCalledWith("github_close_issue", expect.anything());
+    expect(ask).toHaveBeenCalledWith(
+      expect.stringContaining("close this issue"),
+      expect.objectContaining({ kind: "warning" }),
+    );
+  });
+
+  it("closes the issue when the person answers yes", async () => {
+    vi.mocked(ask).mockResolvedValue(true);
+    render(<IssueDetailPanel repoPath="/repo" onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close Issue" }));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("github_close_issue", {
+        repoPath: "/repo",
+        number: 9,
+      }),
+    );
   });
 });

@@ -1,3 +1,4 @@
+import { ask } from "@tauri-apps/plugin-dialog";
 import {
   BrainCircuit,
   Check,
@@ -1835,17 +1836,15 @@ export function PreLaunchCard({
                         <button
                           type="button"
                           title="Delete session"
-                          onClick={(e) => {
+                          onClick={async (e) => {
                             e.stopPropagation();
                             const preview =
                               session.first_prompt?.trim().slice(0, 80) ?? "this session";
-                            if (
-                              !window.confirm(
-                                `Delete \u201C${preview}\u201D? The transcript cannot be recovered.`,
-                              )
-                            ) {
-                              return;
-                            }
+                            const confirmed = await ask(
+                              `Delete \u201C${preview}\u201D? The transcript cannot be recovered.`,
+                              { title: "Delete Session", kind: "warning" },
+                            ).catch(() => false);
+                            if (!confirmed) return;
                             if (isSelected) onResumeSessionChange(null);
                             deleteClaudeSession(selectedRepoPath || projectPath, session.session_id)
                               .then(() => {
