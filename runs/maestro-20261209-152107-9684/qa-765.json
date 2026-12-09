@@ -1,0 +1,26 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 765,
+  "title": "Remove the plugin marketplace window; keep managing installed plugins",
+  "login": "Ignacio-Gonzalez-Harris",
+  "pr": 770,
+  "merged_at": "2026-12-09T17:57:09Z",
+  "merge_commit": "bef080cc87b0c357f51b322d51ccfad5e989e21d",
+  "seam": "src/components/sidebar/InfraTab.tsx",
+  "story": "The Infra tab no longer offers a plugin marketplace. The Add plugin button and the browse-and-install window are gone, along with the catalog download. Plugins are installed with Claude Code itself and Infra lists them. Plugins already installed keep their bin button and can still be removed.",
+  "checks": [
+    {
+      "key": "infra/no-add-plugin-button",
+      "criterion": "The Infra tab shows no \"Add plugin\" button.",
+      "steps": "Open any project, open the Infra tab (Alt+2), and look at the Plugins & Skills heading.",
+      "expected": "Only the refresh button is there. No + and no Add plugin tooltip, and nothing opens a marketplace window."
+    },
+    {
+      "key": "infra/uninstall-marketplace-plugin",
+      "criterion": "A plugin with source marketplace that is in the installed list can still be uninstalled, and the list refreshes.",
+      "steps": "Use a throw-away project and a made-up plugin qa-throwaway-plugin, in a test copy of the app (never the installed one). Create a legacy .plugins.json in the project with a \"source\": \"marketplace\" entry for it. In the test copy's app data, add a matching installed_plugins record to marketplace.json that points to a throw-away folder (the record's plugin_id must equal the listed id, legacy:qa-throwaway-plugin, or the record is not found: see the run report's deferred finding). Restart the test copy, open Infra, Plugins & Skills, hover the plugin and click its red bin.",
+      "expected": "The plugin leaves the list, its throw-away folder is gone, and its record is removed from marketplace.json. An old sources key, if present, is left as it was."
+    }
+  ],
+  "no_qa_reason": null
+}

@@ -1,0 +1,53 @@
+{
+  "run_id": "maestro-20261209-152107-9684",
+  "issue": 765,
+  "title": "Remove the plugin marketplace window; keep managing installed plugins",
+  "login": "Ignacio-Gonzalez-Harris",
+  "started_at": "2026-12-09T17:20:06Z",
+  "finished_at": "2026-12-09T17:57:55Z",
+  "outcome": "merged",
+  "pr": 770,
+  "summary": "The Infra tab's Add plugin button and the browse-and-install marketplace window are removed, front end and back end, with the catalog download; the installed-plugin records and their uninstall path stay under names that say what they do. The product document, the website and the run-book say the same. 24 tests went with the removed code, 4 were added.",
+  "agents": [
+    {
+      "name": "dev-765",
+      "model": "opus",
+      "tokens_total": 277711,
+      "tokens_source": "tool"
+    },
+    {
+      "name": "review-765-r1",
+      "model": "opus",
+      "tokens_total": 237761,
+      "tokens_source": "tool"
+    }
+  ],
+  "phases": {
+    "qa_seconds": 0,
+    "dev_seconds": 1690,
+    "review_seconds": 402,
+    "ci_seconds": 0
+  },
+  "rounds": {
+    "review": 1,
+    "ci": 1
+  },
+  "friction": [],
+  "lessons_learned": [],
+  "deferred": [
+    {
+      "severity": "medium",
+      "area": "src/components/sidebar/InfraTab.tsx, src-tauri/src/core/installed_plugins_manager.rs",
+      "what": "The record-based uninstall path (handleUninstallPlugin -> uninstall_plugin -> the installed_plugins records in marketplace.json) is reached only by a source-marketplace entry from a project's legacy .plugins.json, whose id (legacy:<key>) and null path cannot match a record the app wrote; with real data it never uninstalls anything, and real uninstalls go through delete_plugin. The kept code and its test describe a path nobody can reach.",
+      "why": "The issue required this path to stay; wiring it to real data or removing it is a decision outside the story.",
+      "owner": "unowned — next harvest"
+    },
+    {
+      "severity": "medium",
+      "area": "src/components/sidebar/InfraTab.tsx, src-tauri/src/core/plugin_manager.rs",
+      "what": "Deleting an installed plugin through its bin button removes its folder but leaves its old record in the app-data store file marketplace.json; the stale record is clutter that a later reader of the file would take for an installed plugin.",
+      "why": "Changing how plugins are deleted was out of scope for the story.",
+      "owner": "unowned — next harvest"
+    }
+  ]
+}
